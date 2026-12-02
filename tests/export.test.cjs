@@ -88,7 +88,7 @@ test('preview shell shares the canvas display cap instead of exposing an intrins
   const { html } = require('./runtime-harness.cjs');
   const declarations = selector => {
     const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const block = html.match(new RegExp('(?:^|})' + escaped + '\\{([^}]*)\\}'))?.[1];
+    const block = html.match(new RegExp('(?:^|})\\s*' + escaped + '\\{([^}]*)\\}'))?.[1];
     assert.ok(block, `missing ${selector} rule`);
     return Object.fromEntries(block.split(';').filter(Boolean).map(part => part.split(':').map(value => value.trim())));
   };
@@ -109,6 +109,9 @@ test('narrow result actions give Save its own full row without shrinking format 
   };
   const prefix = 'body[data-mobile-page="result"] #resultActions';
   assert.match(rules(prefix), /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, 'two flexible columns keep format and Regenerate from squeezing Save');
+  assert.doesNotMatch(rules(prefix), /position:sticky|position:fixed/);
+  assert.match(rules('.csv-save'), /background:transparent/);
+  assert.match(rules('.csv-save'), /min-height:44px/);
   assert.match(rules(prefix + ' #saveBtn'), /grid-column:1\s*\/\s*-1/, 'image Save needs the complete row at 320–400 CSS pixels');
   assert.match(rules(prefix + ' #saveTimestampsBtn'), /grid-column:1\s*\/\s*-1/);
   assert.match(rules(prefix + ' .format-group'), /width:100%/);
