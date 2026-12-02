@@ -4,9 +4,9 @@ const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 function fixture(t){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'contact-benchmark-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  for(const dir of ['tests/benchmark','src','dist','candidate'])fs.mkdirSync(path.join(root,dir),{recursive:true});
- const template=`<!doctype html><meta http-equiv="Content-Security-Policy" content="connect-src 'none'"><body><script>\nconst APP_CONFIG=__APP_CONFIG_JSON__;\nconst BUILD_MANIFEST=__BUILD_MANIFEST_JSON__;\nconst assetBundle=__EMBEDDED_ASSET_BUNDLE_JSON__;\n</script><script>(()=>{const els={canvas:null};function ppmToCanvas(){};})();</script></body>`;
+ const template=`<!doctype html><meta http-equiv="Content-Security-Policy" content="connect-src 'none'"><body><a class="footer-link" href="__REPOSITORY_URL__">GitHub</a><a href="__FFMPEG_SOURCE_URL__" data-i18n="ffmpegSource">Source</a><pre id="ffmpegNoticeText">__FFMPEG_NOTICES_HTML__</pre><script>\nconst APP_CONFIG=__APP_CONFIG_JSON__;\nconst BUILD_MANIFEST=__BUILD_MANIFEST_JSON__;\nconst assetBundle=__EMBEDDED_ASSET_BUNDLE_JSON__;\n</script><script>(()=>{const els={canvas:null};function ppmToCanvas(){};})();</script></body>`;
  fs.writeFileSync(path.join(root,'src/index.template.html'),template);
- const values={'__APP_CONFIG_JSON__':'{"version":"1.0.6"}','__BUILD_MANIFEST_JSON__':'{"dependencies":[{"id":"ffmpeg-wasm-builder","version":"1.3.0"}]}','__EMBEDDED_ASSET_BUNDLE_JSON__':'{"dependencies":{"ffmpeg-wasm-builder":{"assets":{}}}}'};
+ const values={'__REPOSITORY_URL__':'https://github.com/owner/repo','__FFMPEG_SOURCE_URL__':'https://github.com/owner/repo/releases/download/v1/source.tar.gz','__FFMPEG_NOTICES_HTML__':'Release LGPL notice\nSecond line','__APP_CONFIG_JSON__':'{"version":"1.0.6"}','__BUILD_MANIFEST_JSON__':'{"dependencies":[{"id":"ffmpeg-wasm-builder","version":"1.3.0"}]}','__EMBEDDED_ASSET_BUNDLE_JSON__':'{"dependencies":{"ffmpeg-wasm-builder":{"assets":{}}}}'};
  let base=template;for(const[k,v]of Object.entries(values))base=base.replace(k,v);fs.writeFileSync(path.join(root,'dist/index.html'),base);
  for(const name of ['harness.js','harness.html'])fs.copyFileSync(path.join(__dirname,name),path.join(root,'tests/benchmark',name));
  const expected={builderCommit:'d'.repeat(40),officialBaseline:{artifactId:'123',artifactSha256:'a'.repeat(64)},files:{}};
@@ -19,6 +19,7 @@ function fixture(t){
 }
 test('source-only generator verifies the profile and emits only a labeled dist harness with actual hashes',t=>{
  const f=fixture(t);assert.equal(typeof assemble,'function');const result=assemble(f.options);const html=fs.readFileSync(f.output,'utf8');
+ assert.match(html,/Release LGPL notice\nSecond line/);assert.doesNotMatch(html,/__FFMPEG_(?:SOURCE_URL|NOTICES_HTML)__/);
  assert.match(html,/CI candidate \/ test-only/);assert.match(html,/id="bench-compare"/);assert.match(html,/ContactSheetDevBridge/);assert.match(html,/connect-src 'none'/);
  assert.equal(result.provenance,'reproduced-single-profile-ci');assert.equal(result.builderCommit,f.expected.builderCommit);assert.equal(result.workflowRunId,'456');assert.equal(result.officialBaseline.artifactId,'123');assert.equal(result.harnessSha256,hash(Buffer.from(html)));
  const assets=JSON.parse(html.match(/^const assetBundle=(.*);$/m)[1]).dependencies['ffmpeg-wasm-builder'].assets;

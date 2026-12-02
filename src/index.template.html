@@ -971,7 +971,9 @@ async function generate(){
   finally{if(state.activeJob===job){state.activeJob=null;setBusy(false)}}
 }
 function scheduleResultNavigation(jobId,signature){
-  setTimeout(()=>{if(state.nextJobId!==jobId||state.lastGenerationSignature!==signature||!state.generated||state.busy)return;if(matchMedia('(max-width:600px)').matches)setMobilePage('result');else $('resultPanel').scrollIntoView({behavior:'smooth',block:'start'})},80);
+  setTimeout(()=>{if(state.nextJobId!==jobId||state.lastGenerationSignature!==signature||!state.generated||state.busy)return;if(matchMedia('(max-width:600px)').matches){
+    if(document.body.dataset.mobilePage==='generate')setMobilePage('result');
+  }else navigateStep('result')},80);
 }
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function save(){if(!state.generated)return;const mime=state.format==='jpeg'?'image/jpeg':'image/png',quality=state.format==='jpeg'?.92:undefined;syncOutputFilename(false);const filename=els.outputFilename.value;els.canvas.toBlob(blob=>{if(!blob)return;const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)},mime,quality)}

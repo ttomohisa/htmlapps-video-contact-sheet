@@ -1,5 +1,7 @@
 # Layout audit — 2026-10-10
 
+This document records the October 2026 audit of v1.0.6. For verification of the current UI, use [VERIFY_OFFLINE.md](../VERIFY_OFFLINE.md).
+
 ## Reproduced baseline
 
 Help, unchanged-regeneration, and zoom overlays did not own focus: Tab reached background controls. Help and regeneration also let the underlying page scroll. At 320 CSS pixels the header version overlapped the language control.
@@ -18,7 +20,7 @@ The local-processing label keeps its existing truthful copy and uses the decorat
 
 The checked-in HTML was reconstructed from the current template using the unchanged embedded dependencies after proving baseline source/release assembly and raw dependency hashes against the latest official Windows artifact. Local PowerShell is unavailable; exact-head Windows CI remains authoritative.
 
-## Final verification gate
+## Verification requested at the time
 
 Before this PR is marked ready, confirm exact-head Windows CI and official artifact parity, then repeat native desktop/narrow/short geometry; inside/backdrop/Close/Escape/reopen; complete forward/reverse Tab cycles; outside-backdrop wheel and restored page scrolling; long input/output names; all affected dialogs/settings; and synthetic input → operation → actual saved output. The PR validation record reports completed results and any remaining limitations.
 

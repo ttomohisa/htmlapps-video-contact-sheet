@@ -202,14 +202,13 @@ test('successful generation exposes a collapsed localized Processing log without
   await f.get('langBtn').click(); assert.equal(summary.textContent, '処理ログ');
 });
 
-test('production uses the released Ultra-capable dependency pin without changing the app version', () => {
+test('production uses the released Ultra-capable dependency pin', () => {
   const fs = require('node:fs'), path = require('node:path');
   const root = path.resolve(__dirname, '..');
   const dependency = JSON.parse(fs.readFileSync(path.join(root, 'dependencies.json'), 'utf8')).dependencies[0];
   assert.equal(dependency.version, '1.10.5');
   assert.equal(dependency.source, 'github-release');
   assert.equal(dependency.releaseAsset, 'ffmpeg-wasm-video-contact-sheet-v{version}.zip');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'app.config.json'), 'utf8')).version, '1.0.6');
   assert.match(fs.readFileSync(path.join(root, 'scripts/check-repository.ps1'), 'utf8'), /version -ne "1\.10\.5"/);
   assert.match(fs.readFileSync(path.join(root, 'THIRD_PARTY_NOTICES.md'), 'utf8'), /ffmpeg-wasm-video-contact-sheet-v1\.10\.5\.zip/);
 });

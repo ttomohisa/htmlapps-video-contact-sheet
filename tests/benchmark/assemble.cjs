@@ -37,12 +37,23 @@ function assemble(options) {
   const template = fs.readFileSync(path.join(root, 'src/index.template.html'), 'utf8');
   const variables = [['__APP_CONFIG_JSON__', 'APP_CONFIG'], ['__BUILD_MANIFEST_JSON__', 'BUILD_MANIFEST'], ['__EMBEDDED_ASSET_BUNDLE_JSON__', 'assetBundle']];
   const values = {};
-  let recovered = template;
+  const staticFields = [
+    ['__REPOSITORY_URL__', /class="footer-link" href="([^"]+)"/],
+    ['__FFMPEG_SOURCE_URL__', /<a href="([^"]+)"[^>]*data-i18n="ffmpegSource"/],
+    ['__FFMPEG_NOTICES_HTML__', /id="ffmpegNoticeText">([\s\S]*?)<\/pre>/]
+  ];
+  let base = template;
+  for (const [marker, pattern] of staticFields) {
+    const match = input.match(pattern);
+    if (!match) throw new Error('Built app is missing ' + marker);
+    base = base.replace(marker, () => match[1]);
+  }
+  let recovered = base;
   for (const [marker, name] of variables) {
     const match = input.match(new RegExp('^const ' + name + '=(.*);$', 'm'));
     if (!match) throw new Error('Built app is missing bootstrap variable ' + name);
     values[marker] = JSON.parse(match[1]);
-    recovered = recovered.replace(marker, match[1]);
+    recovered = recovered.replace(marker, () => match[1]);
   }
   if (recovered !== input) throw new Error('Built HTML does not match the current source template. Run the normal build first.');
   const appVersion = values.__APP_CONFIG_JSON__.version;
@@ -50,8 +61,8 @@ function assemble(options) {
   const dependency = { id: 'ffmpeg-wasm-builder', source: 'development-ci-rebuild', repository: 'ttomohisa/htmlapps-ffmpeg-wasm-builder', commit: options.builderCommit, capabilities: verified.manifest.capabilities, coreFiles: identity.coreFiles };
   values.__BUILD_MANIFEST_JSON__ = { ...values.__BUILD_MANIFEST_JSON__, developmentVerificationOnly: true, dependencies: [dependency] };
   values.__EMBEDDED_ASSET_BUNDLE_JSON__ = { schemaVersion: 2, dependencies: { 'ffmpeg-wasm-builder': { ...dependency, assets: verified.assets } } };
-  let html = template;
-  for (const [marker] of variables) html = html.replace(marker, safeJson(values[marker]));
+  let html = base;
+  for (const [marker] of variables) html = html.replace(marker, () => safeJson(values[marker]));
   if (!html.includes("connect-src 'none'")) throw new Error('Runtime network boundary is missing.');
   const ui = fs.readFileSync(path.join(root, 'tests/benchmark/harness.html'), 'utf8');
   const script = fs.readFileSync(path.join(root, 'tests/benchmark/harness.js'), 'utf8');

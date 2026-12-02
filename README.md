@@ -8,7 +8,9 @@
 
 Video Contact Sheet is a privacy-focused single-HTML app that samples **12 / 24 / 48 frames** evenly across a video and combines them into one contact sheet image. The selected video is processed locally in the browser and is not uploaded to a server.
 
-![Video Contact Sheet in English with a generated 12-frame sheet from a synthetic video](assets/screenshot-en.png)
+![Video Contact Sheet in English with a generated 12-frame sheet from Big Buck Bunny](assets/screenshot-en.png)
+
+Sample frames from *Big Buck Bunny* © 2008 Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 ## Demo
 
@@ -156,6 +158,10 @@ The repository includes a workflow that builds the standalone HTML and deploys i
 2. In **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**.
 3. Push to `main` or run the deployment workflow manually.
 4. After a successful deployment, the app is available at `https://ttomohisa.github.io/htmlapps-video-contact-sheet/`.
+
+## GitHub Releases
+
+When a change with a new version in `app.config.json` lands on `main`, GitHub Actions builds and verifies it before creating its `v<version>` tag and release. The release includes the standalone HTML, self-extracting HTML, ZIP, SHA-256 checksums, and the corresponding FFmpeg source archive. An already published version is skipped. If publishing fails, rerun the workflow for the same commit.
 
 ## Repository layout
 

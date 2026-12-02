@@ -163,6 +163,19 @@ for (const meta of [null, { count: 12, columns: 4, samples: [] }]) test(`invalid
   await f.api.generate(); assert.equal(f.api.state.meta, oldMeta); assert.equal(f.api.state.lastGenerationSignature, signature); assert.deepEqual(f.get('canvas').bytes(), bytes); assert.equal(f.get('outputFilename').value, 'synthetic_contact-sheet_12.png'); assert.equal(f.get('error').classList.contains('hidden'), false); assert.equal(f.get('saveTimestampsBtn').disabled, false);
 });
 
+test('automatic result navigation respects a different tab selected during or just after generation', async () => {
+  for(const beforeCompletion of [true,false]){
+    const f=fixture({mobile:true}), gate=extractionGate(f), pending=f.result();
+    await tick();
+    if(beforeCompletion)await f.get('mobileFrames').click();
+    gate.gate.resolve(decoded(f));await pending;
+    if(!beforeCompletion)await f.get('mobileVideo').click();
+    for(const timer of f.timers.filter(t=>t.delay===80))timer.fn();
+    assert.equal(f.context.document.body.dataset.mobilePage,beforeCompletion?'frames':'video');
+    assert.equal(f.api.state.generated,true);
+  }
+});
+
 test('delayed result navigation captures only scalar ownership rather than an RGB snapshot', () => {
   const { html } = require('./runtime-harness.cjs');
   const scheduler = html.match(/function scheduleResultNavigation\(jobId,signature\)\{([\s\S]*?)\n\}/);

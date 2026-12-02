@@ -10,6 +10,8 @@
 
 ![Video Contact Sheet の画面](assets/screenshot.png)
 
+サンプル映像は *Big Buck Bunny*（© 2008 Blender Foundation、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）です。
+
 ## デモ
 
 ### [GitHub PagesでVideo Contact Sheetを開く](https://ttomohisa.github.io/htmlapps-video-contact-sheet/)
@@ -156,6 +158,10 @@ Video Contact Sheetは長時間動画を先頭から最後まで全フレーム�
 2. **Settings → Pages → Build and deployment → Source** で **GitHub Actions** を選択します。
 3. `main` へプッシュするか、Actionsからデプロイワークフローを実行します。
 4. ビルド成功後、`https://ttomohisa.github.io/htmlapps-video-contact-sheet/` で公開されます。
+
+## GitHub Releases
+
+`app.config.json` に新しいバージョンを設定した変更が `main` に入ると、GitHub Actionsがビルドと検査を行い、タグ `v<version>` とGitHub Releaseを作成します。単一HTML、自己展開版HTML、ZIP、SHA-256チェックサム、FFmpegの対応ソースを添付します。公開済みのバージョンはスキップします。公開に失敗した場合は、同じコミットのワークフローを再実行できます。
 
 ## 開発構成
 
