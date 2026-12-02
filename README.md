@@ -68,7 +68,7 @@ If regeneration is requested with exactly the same video, frame count, output re
 
 ### Stop and keep the last result
 
-Use **Stop generation** while generating to cancel the current attempt. The last successful result remains available after cancellation or failure, including its original frame timestamps and editable save filename. The result identifies the source video it belongs to; a newly selected video does not change that result until generation succeeds.
+Choose **Stop generation** by the progress bar, then confirm to cancel the current attempt. The last successful result remains available after cancellation or failure, including its original frame timestamps and editable save filename. The result identifies the source video it belongs to; a newly selected video does not change that result until generation succeeds.
 
 When only timestamp visibility changes, pressing **Generate contact sheet** redraws the cached frames instead of extracting them again. A different video, frame count, or output resolution requires fresh extraction. Only the latest successful extraction is cached in memory; reloading the page clears it.
 

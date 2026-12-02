@@ -5,6 +5,10 @@ const deferred = () => { let resolve, reject; const promise = new Promise((a, b)
 const tick = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
 const decoded = (f, count = 12, color = 80) => ({ meta: f.metadata(count), ppm: { width: 48, height: 30, pixels: new Uint8ClampedArray(48 * 30 * 3).fill(color) }, metrics: { workersUsed: 1, extractionMs: 1, mergeMs: 0 } });
 function extractionGate(f) { const gate = deferred(); let options; f.context.BrowserFFmpeg.extractContactSheet = async (_, opts) => { f.extractions.push(opts); options = opts; return gate.promise; }; return { gate, get options() { return options; } }; }
+async function confirmStop(f) {
+  await f.get('stopBtn').click();
+  await f.get('confirmStopBtn').click();
+}
 const selectResolution = async (f, resolution) => { const target = f.nodes.find(n => n.dataset.resolution === resolution); assert.ok(target, `Expected ${resolution} resolution control`); await f.get('resolutionOptions').emit('click', { target }); };
 
 test('failed regeneration retains the source-owned image, CSV, name, and visible result', async () => {
@@ -52,24 +56,52 @@ test('Stop aborts active extraction, keeps last output, and permits retry before
   const f = fixture({ mobile: true }); await f.result(); const bytes = f.get('canvas').bytes(), meta = f.api.state.meta;
   f.api.state.count = 24; const first = extractionGate(f), old = f.api.generate(); await tick();
   assert.equal(f.get('stopBtn').classList.contains('hidden'), false); assert.equal(f.get('timestamps').disabled, true);
-  await f.get('stopBtn').click(); assert.equal(first.options.signal.aborted, true); assert.equal(f.api.state.busy, false); assert.equal(f.api.state.generated, true); assert.equal(f.get('generateBtn').disabled, false); assert.equal(f.get('timestamps').disabled, false); assert.equal(f.get('stopBtn').classList.contains('hidden'), true); assert.equal(f.get('progressStatus').textContent, 'Stopped'); assert.deepEqual(f.get('canvas').bytes(), bytes);
+  await confirmStop(f); assert.equal(first.options.signal.aborted, true); assert.equal(f.api.state.busy, false); assert.equal(f.api.state.generated, true); assert.equal(f.get('generateBtn').disabled, false); assert.equal(f.get('timestamps').disabled, false); assert.equal(f.get('stopBtn').classList.contains('hidden'), true); assert.equal(f.get('progressStatus').textContent, 'Stopped'); assert.deepEqual(f.get('canvas').bytes(), bytes);
   const second = extractionGate(f), retry = f.api.generate(); await tick(); first.options.onProgress(1); first.options.onLog({ stream: 'late', message: 'IGNORE ME' }); first.gate.resolve(decoded(f, 24)); await old;
   assert.equal(f.api.state.busy, true); assert.equal(f.api.state.meta, meta); assert.doesNotMatch(f.get('log').textContent, /IGNORE ME/); assert.equal(f.get('progressPct').textContent, '3%');
   second.gate.resolve(decoded(f, 24, 180)); await retry; assert.equal(f.api.state.busy, false); assert.equal(f.api.state.meta.count, 24); assert.notDeepEqual(f.get('canvas').bytes(), bytes);
   for (const timer of f.timers.filter(t => t.delay === 80)) timer.fn(); assert.equal(f.context.document.body.dataset.mobilePage, 'result');
 });
 
+test('Stop requires confirmation and Continue and Escape keep the active job running', async () => {
+  const f = fixture(), gate = extractionGate(f), pending = f.result();
+  await tick();
+  f.get('stopBtn').focus();
+  await f.get('stopBtn').click();
+  assert.equal(f.get('stopConfirmDialog').classList.contains('hidden'), false);
+  assert.equal(f.context.document.activeElement, f.get('continueGenerationBtn'));
+  assert.equal(gate.options.signal.aborted, false);
+  await f.get('continueGenerationBtn').click();
+  assert.equal(f.context.document.activeElement, f.get('stopBtn'));
+  await f.get('stopBtn').click();
+  await f.context.document.emit('keydown', {key: 'Escape', preventDefault() {}});
+  assert.equal(f.get('stopConfirmDialog').classList.contains('hidden'), true);
+  assert.equal(gate.options.signal.aborted, false);
+  gate.gate.resolve(decoded(f)); await pending;
+});
+
+test('completion dismisses a pending Stop confirmation without discarding the result', async () => {
+  const f = fixture({mobile: true}), gate = extractionGate(f), pending = f.result();
+  await tick();
+  await f.get('stopBtn').click();
+  gate.gate.resolve(decoded(f)); await pending;
+  assert.equal(f.get('stopConfirmDialog').classList.contains('hidden'), true);
+  assert.equal(f.context.document.body.classList.contains('modal-open'), false);
+  assert.equal(f.api.state.busy, false);
+  assert.equal(gate.options.signal.aborted, false);
+  assert.equal(f.api.state.generated, true);
+});
 test('Stop during asset initialization prevents a worker load and late errors cannot poison retry', async () => {
   const f = fixture(); f.api.state.runner = null; const assets = deferred(); let loads = 0;
   f.context.StandaloneAssets = { text: () => assets.promise, bytes: () => assets.promise }; f.context.BrowserFFmpeg.loadEmbedded = async () => { loads++; return {}; };
-  const old = f.result(); await f.get('stopBtn').click(); assert.equal(f.api.state.busy, false); assert.equal(f.get('progressStatus').textContent, 'Stopped');
+  const old = f.result(); await confirmStop(f); assert.equal(f.api.state.busy, false); assert.equal(f.get('progressStatus').textContent, 'Stopped');
   assets.reject(new Error('late asset failure')); await old; assert.equal(loads, 0); assert.equal(f.get('error').classList.contains('hidden'), true); assert.equal(f.api.state.generated, false); assert.equal(f.get('saveTimestampsBtn').disabled, true);
 });
 
 test('a runner that finishes loading after Stop is disposed instead of replacing the current runner', async () => {
   const f = fixture(); f.api.state.runner = null; const loaded = deferred(); let disposed = 0;
   f.context.StandaloneAssets = { text: async () => '', bytes: async () => new Uint8Array() }; f.context.BrowserFFmpeg.loadEmbedded = () => loaded.promise;
-  const old = f.result(); await tick(); await f.get('stopBtn').click(); const current = { run() {} }; f.api.state.runner = current;
+  const old = f.result(); await tick(); await confirmStop(f); const current = { run() {} }; f.api.state.runner = current;
   loaded.resolve({ dispose() { disposed++; } }); await old; assert.equal(disposed, 1); assert.equal(f.api.state.runner, current); assert.equal(f.extractions.length, 0);
 });
 
@@ -99,7 +131,7 @@ test('mobile regeneration reveals Stop and every control unlocks after cancellat
   const f = fixture({ mobile: true }); await f.result(); await f.get('mobileResult').click(); f.api.state.count = 24;
   const gate = extractionGate(f), pending = f.api.generate(); await tick();
   assert.equal(f.context.document.body.dataset.mobilePage, 'generate');
-  await f.get('stopBtn').click(); gate.gate.reject(new Error('late cancellation rejection')); await pending;
+  await confirmStop(f); gate.gate.reject(new Error('late cancellation rejection')); await pending;
   for (const node of f.nodes.filter(n => n.dataset.count || n.dataset.resolution || ['timestamps','file','selectBtn','clearBtn','regenerateBtn'].includes(n.attrs.id))) assert.equal(node.disabled, false, node.attrs.id || JSON.stringify(node.dataset));
   assert.equal(f.get('error').classList.contains('hidden'), true);
   for (const timer of f.timers.filter(t => t.delay === 80)) timer.fn(); assert.equal(f.context.document.body.dataset.mobilePage, 'generate', 'old completion cannot navigate after a later Stop');
@@ -108,7 +140,7 @@ test('mobile regeneration reveals Stop and every control unlocks after cancellat
 test('Stop after decoding but before drawing leaves committed pixels intact', async () => {
   const f = fixture(); await f.result(); const bytes = f.get('canvas').bytes(), meta = f.api.state.meta; f.api.state.count = 24;
   let render; const timeout = f.context.setTimeout; f.context.setTimeout = (fn, delay) => delay === 0 ? (render = fn) : timeout(fn, delay);
-  const pending = f.api.generate(); await tick(); assert.equal(typeof render, 'function'); await f.get('stopBtn').click(); render(); await pending;
+  const pending = f.api.generate(); await tick(); assert.equal(typeof render, 'function'); await confirmStop(f); render(); await pending;
   assert.equal(f.api.state.meta, meta); assert.deepEqual(f.get('canvas').bytes(), bytes); assert.equal(f.get('progressStatus').textContent, 'Stopped');
 });
 
@@ -117,7 +149,7 @@ test('resolution help warns that higher resolution cannot recover source detail 
 });
 
 test('Stop restores keyboard focus to the enabled Generate action', async () => {
-  const f = fixture(), gate = extractionGate(f), pending = f.result(); await tick(); f.get('stopBtn').focus(); await f.get('stopBtn').click();
+  const f = fixture(), gate = extractionGate(f), pending = f.result(); await tick(); f.get('stopBtn').focus(); await confirmStop(f);
   assert.equal(f.context.document.activeElement, f.get('generateBtn')); gate.gate.reject(new DOMException('cancelled','AbortError')); await pending;
 });
 
@@ -195,7 +227,7 @@ for (const resolution of ['standard', 'ultra']) test(`stopping a new Ultra sourc
   const bytes = f.get('canvas').bytes(), meta = f.api.state.meta, source = f.get('resultSource').textContent;
   f.get('outputFilename').value = 'retained.png'; f.api.state.file = { name: 'new-ultra.mp4', size: 2, lastModified: 3 };
   await selectResolution(f, 'ultra'); const gate = extractionGate(f), pending = f.api.generate(); await tick();
-  assert.equal(gate.options.thumbSize, 960); await f.get('stopBtn').click(); gate.gate.reject(new DOMException('stopped', 'AbortError')); await pending;
+  assert.equal(gate.options.thumbSize, 960); await confirmStop(f); gate.gate.reject(new DOMException('stopped', 'AbortError')); await pending;
   assert.deepEqual(f.get('canvas').bytes(), bytes); assert.equal(f.api.state.meta, meta); assert.equal(f.get('resultSource').textContent, source);
   await f.get('saveTimestampsBtn').click(); assert.equal(f.downloads[0].filename, 'retained_timestamps.csv');
   assert.equal((await f.downloads[0].blob.text()).split('\r\n').length, 14);
