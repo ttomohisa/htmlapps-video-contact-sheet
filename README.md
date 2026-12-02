@@ -98,7 +98,7 @@ The largest built-in output is 48 square Ultra frames: **5280 × 3960 = 20,908,8
 | Mouse drag | Pan while zoomed on desktop |
 | Double-tap / double-click | Toggle fitted view and 100% |
 | **Fit** | Fit the entire contact sheet |
-| **100%** | Show actual pixel size |
+| Zoom percentage at the bottom | Show at 100% (actual pixel size) |
 
 Viewer zoom affects only inspection. It does not change the saved image or its resolution.
 
