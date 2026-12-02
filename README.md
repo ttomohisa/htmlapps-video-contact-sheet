@@ -28,7 +28,7 @@ No installation or account is required. It is useful for quickly reviewing movie
 - Clear **Video → Frames → Generate → Result** workflow
 - Desktop highlights the step currently being worked on
 - Mobile uses fixed **Video / Frames / Generate / Result** page tabs
-- The **Generate contact sheet** panel summarizes the video, frame count, output resolution, and timestamps
+- The **Generation settings** panel summarizes the video, frame count, output resolution, and timestamps
 - After a successful generation, changed settings show **“Changes not yet applied”**
 - Changing settings keeps the current result visible; the result is refreshed **only when Generate contact sheet is pressed**
 - Full-screen result viewer with pinch / wheel zoom and drag panning
@@ -44,7 +44,7 @@ No installation or account is required. It is useful for quickly reviewing movie
 1. Drop a video onto the page or choose one from the file picker.
 2. Choose **12 / 24 / 48 frames**.
 3. Choose the output resolution and enable or disable timestamps as needed.
-4. Review the settings in **Generate contact sheet**.
+4. Review the settings in **Generation settings**.
 5. Press **Generate contact sheet**.
 6. Review the result. Tap or click the image to open the zoom viewer.
 7. Edit the filename or switch PNG / JPEG if needed, then press **Save image**.
@@ -62,7 +62,7 @@ More frames provide a finer timeline overview, but each cell becomes smaller. Th
 
 ## Settings and regeneration
 
-After a successful generation, changing the video, frame count, output resolution, or timestamp option does not erase the current result. The **Generate contact sheet** panel shows **“Changes not yet applied”**, and the new settings are applied the next time **Generate contact sheet** is pressed.
+After a successful generation, changing the video, frame count, output resolution, or timestamp option does not erase the current result. The **Generation settings** panel shows **“Changes not yet applied”**, and the new settings are applied the next time **Generate contact sheet** is pressed.
 
 If regeneration is requested with exactly the same video, frame count, output resolution, and timestamp setting, the app avoids repeating the same expensive operation and instead guides the user back to the video or frame-count settings.
 
