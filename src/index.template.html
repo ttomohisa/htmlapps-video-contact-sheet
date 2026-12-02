@@ -76,7 +76,8 @@ body[data-mobile-page="result"] .main>#sourcePanel,body[data-mobile-page="result
       text-decoration:underline;text-underline-offset:3px;
     }
     .file-fallback-button:hover { color:var(--accent); }
-    @media (max-width:767px), (pointer:coarse) {
+    @media (hover:none) and (pointer:coarse) and (max-width:767px),
+           (hover:none) and (pointer:coarse) and (max-height:600px) {
       .panel-head .local, .drop [data-i18n="dropTitle"] { display:none; }
       .drop { min-height:0;border-style:solid;border-color:var(--line);padding:16px 12px 8px; }
       .drop .drop-icon { margin-bottom:8px; }
