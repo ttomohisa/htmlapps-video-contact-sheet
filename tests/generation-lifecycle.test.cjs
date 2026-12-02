@@ -9,7 +9,11 @@ async function confirmStop(f) {
   await f.get('stopBtn').click();
   await f.get('confirmStopBtn').click();
 }
-const selectResolution = async (f, resolution) => { const target = f.nodes.find(n => n.dataset.resolution === resolution); assert.ok(target, `Expected ${resolution} resolution control`); await f.get('resolutionOptions').emit('click', { target }); };
+async function selectResolution(f, resolution) {
+  const select = f.get('resolutionOptions');
+  select.value = resolution;
+  await select.emit('change');
+}
 
 test('failed regeneration retains the source-owned image, CSV, name, and visible result', async () => {
   const f = fixture(); await f.result(); const bytes = f.get('canvas').bytes(), ppm = f.api.state.ppm, meta = f.api.state.meta;
@@ -132,7 +136,7 @@ test('mobile regeneration reveals Stop and every control unlocks after cancellat
   const gate = extractionGate(f), pending = f.api.generate(); await tick();
   assert.equal(f.context.document.body.dataset.mobilePage, 'generate');
   await confirmStop(f); gate.gate.reject(new Error('late cancellation rejection')); await pending;
-  for (const node of f.nodes.filter(n => n.dataset.count || n.dataset.resolution || ['timestamps','file','selectBtn','clearBtn','regenerateBtn'].includes(n.attrs.id))) assert.equal(node.disabled, false, node.attrs.id || JSON.stringify(node.dataset));
+  for (const node of f.nodes.filter(n => n.dataset.count || ['resolutionOptions','timestamps','file','selectBtn','clearBtn','regenerateBtn'].includes(n.attrs.id))) assert.equal(node.disabled, false, node.attrs.id || JSON.stringify(node.dataset));
   assert.equal(f.get('error').classList.contains('hidden'), true);
   for (const timer of f.timers.filter(t => t.delay === 80)) timer.fn(); assert.equal(f.context.document.body.dataset.mobilePage, 'generate', 'old completion cannot navigate after a later Stop');
 });
@@ -201,7 +205,7 @@ test('Ultra has a localized PC and memory warning, summary, source label, and ex
   assert.equal(f.get('ultraResolutionWarning').classList.contains('hidden'), false);
   assert.equal(f.get('highResolutionWarning').classList.contains('hidden'), true);
   assert.match(f.get('resultSource').textContent, /synthetic.mp4.*超高解像度/);
-  for (const node of f.nodes.filter(n => n.dataset.resolution)) assert.equal(node.getAttribute('aria-pressed'), String(node.dataset.resolution === 'ultra'));
+  assert.equal(f.get('resolutionOptions').value, 'ultra');
   await f.get('langBtn').click(); assert.equal(f.get('summaryResolution').textContent, 'Ultra');
   assert.match(f.get('ultraResolutionWarning').textContent, /PC/); assert.match(f.get('ultraResolutionWarning').textContent, /memory/i);
   assert.match(f.get('resultSource').textContent, /synthetic.mp4.*Ultra/); assert.deepEqual(f.get('canvas').bytes(), bytes);
@@ -209,9 +213,22 @@ test('Ultra has a localized PC and memory warning, summary, source label, and ex
   assert.equal(f.get('highResolutionWarning').classList.contains('hidden'), false);
 });
 
-test('four resolution controls use a two-column grid on narrow screens', () => {
-  const { html } = require('./runtime-harness.cjs');
-  assert.match(html, /@media\s*\(max-width:600px\)\s*\{\s*\.resolution-buttons\s*\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+test('resolution menu keeps its selection and updates the frame sizes with count and language', async () => {
+  const f = fixture({language: 'ja', mobile: true});
+  const select = f.get('resolutionOptions');
+  const labels = () => select.querySelectorAll('[data-resolution]').map(node => node.textContent);
+  assert.equal(select.tagName, 'SELECT');
+  assert.deepEqual(labels(), ['軽量 · 160 px', '標準 · 320 px', '高解像度 · 480 px', '超高解像度 · 960 px']);
+  assert.equal(f.get('resolutionHint').classList.contains('hidden'), true);
+  await selectResolution(f, 'ultra');
+  const count = f.nodes.find(node => node.dataset.count === '48');
+  await f.get('countGrid').emit('click', {target: count});
+  assert.equal(select.value, 'ultra');
+  assert.deepEqual(labels(), ['軽量 · 110 px', '標準 · 220 px', '高解像度 · 330 px', '超高解像度 · 660 px']);
+  assert.equal(f.get('resolutionHint').classList.contains('hidden'), false);
+  await f.get('langBtn').click();
+  assert.equal(select.value, 'ultra');
+  assert.deepEqual(labels(), ['Light · 110 px', 'Standard · 220 px', 'High · 330 px', 'Ultra · 660 px']);
 });
 
 test('Ultra timestamp-only changes redraw without another extraction and retain edited names', async () => {
