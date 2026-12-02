@@ -9,7 +9,7 @@ The generated standalone HTML includes a profile-specific FFmpeg WebAssembly cor
 - Profile asset: `ffmpeg-wasm-video-contact-sheet-v1.10.5.zip`
 - License: LGPL-2.1-or-later for the generated non-GPL FFmpeg core
 
-The exact Release archive checksum, corresponding-source URL, and source checksum are recorded in `dist/dependency-manifest.json` at build time.
+The standalone HTML embeds the LGPL text and the third-party notices from the verified Builder ZIP. Its About section links to the [matching corresponding-source archive](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/v1.10.5/ffmpeg-wasm-sources-v1.10.5.tar.gz). The exact Release archive checksum, source URL, and source checksum are also recorded in `dist/dependency-manifest.json` at build time. See [Rebuilding the bundled FFmpeg](docs/FFMPEG-REBUILD.md) to use a modified core.
 
 The application source in this repository is MIT licensed.
 

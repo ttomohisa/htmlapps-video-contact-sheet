@@ -21,8 +21,7 @@ test('Tab and Shift+Tab wrap Help controls instead of reaching background', asyn
   const f = fixture(); await openHelp(f);
   assert.equal(activeId(f), 'helpClose');
   // The VM does not simulate native Tab defaults: exercise both actual boundaries.
-  const summaries = f.get('helpContent').querySelectorAll('summary');
-  const last = summaries.at(-1);
+  const last = f.get('helpContent').querySelectorAll('[href]').at(-1);
   last.focus();
   await key(f, 'Tab'); assert.equal(activeId(f), 'helpContent');
   await key(f, 'Tab', true); assert.equal(f.context.document.activeElement, last);

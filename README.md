@@ -179,4 +179,4 @@ The repository includes a workflow that builds the standalone HTML and deploys i
 
 The selected video is processed locally in the browser. The app's CSP blocks runtime network access.
 
-The application source is released under the [MIT License](LICENSE). The generated standalone HTML also contains FFmpeg-derived components; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for licenses and corresponding-source information.
+The application source is released under the [MIT License](LICENSE). The standalone HTML bundles an FFmpeg core under LGPL-2.1-or-later. Open **How to use & notes → About this app** for the licenses, third-party notices, and corresponding source. See [Third-party notices](THIRD_PARTY_NOTICES.md) and [Rebuilding the bundled FFmpeg](docs/FFMPEG-REBUILD.md).
