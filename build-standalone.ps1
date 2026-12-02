@@ -1,7 +1,8 @@
 param(
   [switch]$ForceDownload,
   [switch]$SkipSelfExtract,
-  [string]$OutputPath = ""
+  [string]$OutputPath = "",
+  [string]$LocalFFmpegDirectory = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -19,6 +20,12 @@ $CacheRoot = Join-Path $Root ".cache"
 $DistRoot = Join-Path $Root "dist"
 
 $OutputPathWasSpecified = -not [string]::IsNullOrWhiteSpace($OutputPath)
+if ($LocalFFmpegDirectory -and -not $OutputPathWasSpecified) {
+  throw "Specify -OutputPath when using -LocalFFmpegDirectory."
+}
+if ($LocalFFmpegDirectory) {
+  $LocalFFmpegDirectory = (Resolve-Path -LiteralPath $LocalFFmpegDirectory).Path
+}
 if ($OutputPathWasSpecified -and -not [System.IO.Path]::IsPathRooted($OutputPath)) {
   $OutputPath = Join-Path $Root $OutputPath
 }
@@ -200,6 +207,8 @@ if (-not $dependencyConfig.dependencies) { $dependencies = @() } else { $depende
 $ids = @{}
 $assetBundle = [ordered]@{ schemaVersion = 2; dependencies = [ordered]@{} }
 $manifestDependencies = @()
+$ffmpegNotices = ""
+$ffmpegSourceUrl = ""
 
 foreach ($dependency in $dependencies) {
   $id = Get-SafeId ([string]$dependency.id)
@@ -210,6 +219,34 @@ foreach ($dependency in $dependencies) {
     throw "Unsupported dependency source '$([string]$dependency.source)' for '$id'."
   }
   $package = Get-GitHubReleasePackage $dependency
+  $assetRoot = $package.Root
+  $assetSource = "github-release"
+  $archiveSha256 = [string]$package.ArchiveSha256
+  if ($id -eq "ffmpeg-wasm-builder") {
+    $noticePaths = @(
+      "LICENSES/FFmpeg-COPYING.LGPLv2.1",
+      "THIRD_PARTY_NOTICES.md",
+      "LICENSES/FFmpeg-LICENSE.md",
+      "LICENSES/Builder-MIT.txt",
+      "LICENSES/Emscripten-LICENSE",
+      "LICENSES/Emscripten-compiler-rt-LICENSE.txt",
+      "LICENSES/Emscripten-musl-COPYRIGHT"
+    )
+    $noticeTexts = foreach ($noticePath in $noticePaths) {
+      $path = Get-RelativeAssetPath $package.Root $noticePath
+      $notice = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+      if ([string]::IsNullOrWhiteSpace($notice)) { throw "Empty FFmpeg notice: $noticePath" }
+      "$noticePath`n`n$notice"
+    }
+    $ffmpegNotices = $noticeTexts -join "`n`n"
+    $ffmpegSourceUrl = [string]$package.CorrespondingSourceUrl
+    if ($LocalFFmpegDirectory) {
+      $assetRoot = $LocalFFmpegDirectory
+      $assetSource = "local-rebuild"
+      $archiveSha256 = $null
+      $ffmpegNotices = "Local FFmpeg rebuild. The linked archive is the upstream base source. If redistributing this build, supply its corresponding source, including your changes, and any additional license notices.`n`n$ffmpegNotices"
+    }
+  }
   $dependencyAssets = [ordered]@{}
   $manifestAssets = @()
   $assetKeys = @{}
@@ -219,7 +256,7 @@ foreach ($dependency in $dependencies) {
     if ($assetKeys.ContainsKey($key)) { throw "Duplicate asset key '$key' in dependency '$id'." }
     $assetKeys[$key] = $true
 
-    $assetPath = Get-RelativeAssetPath $package.Root ([string]$asset.path)
+    $assetPath = Get-RelativeAssetPath $assetRoot ([string]$asset.path)
     $strip = $false
     if ($asset.PSObject.Properties.Name -contains "stripSourceMapComment") { $strip = [bool]$asset.stripSourceMapComment }
     $bytes = Get-AssetBytes $assetPath $strip
@@ -246,7 +283,7 @@ foreach ($dependency in $dependencies) {
   }
 
   $assetBundle.dependencies[$id] = [ordered]@{
-    source = "github-release"
+    source = $assetSource
     repository = [string]$dependency.repository
     version = [string]$package.ResolvedVersion
     tag = [string]$package.ResolvedTag
@@ -254,7 +291,7 @@ foreach ($dependency in $dependencies) {
   }
   $manifestDependencies += [ordered]@{
     id = $id
-    source = "github-release"
+    source = $assetSource
     repository = [string]$dependency.repository
     version = [string]$package.ResolvedVersion
     tag = [string]$package.ResolvedTag
@@ -265,7 +302,7 @@ foreach ($dependency in $dependencies) {
     homepage = [string]$dependency.homepage
     releaseUrl = [string]$package.ReleaseUrl
     correspondingSourceUrl = [string]$package.CorrespondingSourceUrl
-    archiveSha256 = [string]$package.ArchiveSha256
+    archiveSha256 = $archiveSha256
     sourceSha256 = [string]$package.SourceSha256
     assets = $manifestAssets
   }
@@ -281,8 +318,18 @@ $manifest = [ordered]@{
 
 Write-Step "Generating standalone HTML"
 $template = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]::UTF8)
+if (-not $ffmpegNotices -or -not $ffmpegSourceUrl) { throw "FFmpeg license notices and corresponding source URL are required." }
 $assetBundleJson = ConvertTo-SafeJson $assetBundle 50
+$ffmpegNoticesHtml = [Net.WebUtility]::HtmlEncode($ffmpegNotices)
+# Preserve notice text without trailing source whitespace in the generated HTML.
+$ffmpegNoticesHtml = [regex]::Replace($ffmpegNoticesHtml, '(?m) +(?=\r?$)', {
+  param($match)
+  "&#32;" * $match.Length
+})
 $replacements = [ordered]@{
+  "__REPOSITORY_URL__" = "https://github.com/$([uri]::EscapeDataString($appConfig.repository.owner))/$([uri]::EscapeDataString($appConfig.repository.name))"
+  "__FFMPEG_NOTICES_HTML__" = $ffmpegNoticesHtml
+  "__FFMPEG_SOURCE_URL__" = [Net.WebUtility]::HtmlEncode($ffmpegSourceUrl)
   "__APP_CONFIG_JSON__" = ConvertTo-SafeJson $appConfig 20
   "__BUILD_MANIFEST_JSON__" = ConvertTo-SafeJson $manifest 40
   "__EMBEDDED_ASSET_BUNDLE_JSON__" = $assetBundleJson
@@ -337,6 +384,10 @@ Write-Host ""
 Write-Host "[OK] Standalone HTML: $OutputPath" -ForegroundColor Green
 Write-Host "[OK] Size: $outputSizeMb MB"
 Write-Host "[OK] SHA-256: $outputHash"
-Write-Host "[OK] FFmpeg WASM Release checksum verified before embedding."
+if ($LocalFFmpegDirectory) {
+  Write-Host "[OK] Embedded the local FFmpeg rebuild." -ForegroundColor Green
+} else {
+  Write-Host "[OK] FFmpeg WASM Release checksum verified before embedding." -ForegroundColor Green
+}
 Write-Host "[OK] Runtime network access is blocked by CSP."
 if ($selfExtractEnabled) { Write-Host "[OK] Self-extracting HTML: $selfExtractOutputPath" -ForegroundColor Green }

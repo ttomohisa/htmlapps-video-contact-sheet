@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.7 - 2026-12-03
+
+- Simplify video selection, generation settings, and result saving on phones. Show pixel sizes in the resolution menu and confirm before stopping a generation.
+- Keep manually selected mobile pages open when generation completes. Move the zoom percentage and 100% action below the preview.
+- Put the version and license information in Help. Bundle FFmpeg’s license text and third-party notices, link its matching source, and document local core replacement.
+- Publish a versioned GitHub Release with both HTML formats, the ZIP bundle, checksums, and the verified FFmpeg corresponding source.
+
+- Pin the checksum-verified FFmpeg WASM Builder v1.10.5 Contact Sheet profile and corresponding source for the expanded thumbnail range.
+
+- Add PC-oriented Ultra / 超高解像度 with Japanese/English memory guidance and thumbnail long edges of 960 / 840 / 660 px for 12 / 24 / 48 frames. Standard remains the default; existing High guidance is unchanged.
+- Force one extraction Worker above 640 px and validate runtime arguments before starting Workers. Accept 96–960 px integer long edges and reject actual decoded, merged, or rendered outputs above 25,000,000 pixels, retaining compatible 640 px custom-column layouts.
+- Cover all Ultra sizes, bounded output decoding, cancellation with prior-source CSV retention, timestamp-only redraw, and native 5280 × 3960 PNG export. The largest built-in Ultra sheet uses 62,726,400 RGB bytes plus 83,635,200 bytes per RGBA surface; WASM, temporary buffers, retained prior results, browser overhead, and encoding are additional.
+
+- Keep the preview shell aligned with the displayed image width, avoiding a black gutter and unnecessary horizontal scrolling without changing export resolution.
+- Add Stop generation and retain the last successful, source-labeled image/CSV after cancellation or failed regeneration.
+- Reuse the last RGB sheet when only timestamp visibility changes, while keeping the explicit Generate action.
+- Add Light / Standard / High output resolution with memory guidance; Standard retains the existing sizes.
+
+- Added local timestamp CSV export from the current generated result, including frame/row/column positions and actual decoded times.
+- Fixed image downloads borrowing a later filename or extension when PNG/JPEG encoding completes asynchronously.
+
+
 ## 1.0.6 - 2026-10-10
 
 - Keep Help, regeneration, and zoom overlays in control of keyboard focus and page scrolling; restore focus on dismissal and page transitions.
@@ -20,23 +42,6 @@
 
 - Refresh the app icon and favicon with the supplied SVG artwork, preserving the original viewBox and standalone/offline behavior.
 - Add icon consistency coverage for the canonical asset, header, and favicon.
-
-## Unreleased
-
-- Pin the checksum-verified FFmpeg WASM Builder v1.10.5 Contact Sheet profile and corresponding source for the expanded thumbnail range.
-
-- Add PC-oriented Ultra / 超高解像度 with Japanese/English memory guidance, a two-by-two narrow-screen selector, and thumbnail long edges of 960 / 840 / 660 px for 12 / 24 / 48 frames. Standard remains the default; existing High guidance is unchanged.
-- Force one extraction Worker above 640 px and validate runtime arguments before starting Workers. Accept 96–960 px integer long edges and reject actual decoded, merged, or rendered outputs above 25,000,000 pixels, retaining compatible 640 px custom-column layouts.
-- Cover all Ultra sizes, bounded output decoding, cancellation with prior-source CSV retention, timestamp-only redraw, and native 5280 × 3960 PNG export. The largest built-in Ultra sheet uses 62,726,400 RGB bytes plus 83,635,200 bytes per RGBA surface; WASM, temporary buffers, retained prior results, browser overhead, and encoding are additional.
-
-- Simplify the two Japanese overview phrases.
-- Keep the preview shell aligned with the displayed image width, avoiding a black gutter and unnecessary horizontal scrolling without changing export resolution.
-- Add Stop generation and retain the last successful, source-labeled image/CSV after cancellation or failed regeneration.
-- Reuse the last RGB sheet when only timestamp visibility changes, while keeping the explicit Generate action.
-- Add Light / Standard / High output resolution with memory guidance; Standard retains the existing sizes.
-
-- Added local timestamp CSV export from the current generated result, including frame/row/column positions and actual decoded times.
-- Fixed image downloads borrowing a later filename or extension when PNG/JPEG encoding completes asynchronously.
 
 ## 1.0.2
 

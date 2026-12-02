@@ -8,7 +8,9 @@
 
 Video Contact Sheet is a privacy-focused single-HTML app that samples **12 / 24 / 48 frames** evenly across a video and combines them into one contact sheet image. The selected video is processed locally in the browser and is not uploaded to a server.
 
-![Video Contact Sheet in English with a generated 12-frame sheet from a synthetic video](assets/screenshot-en.png)
+![Video Contact Sheet in English with a generated 12-frame sheet from Big Buck Bunny](assets/screenshot-en.png)
+
+Sample frames from *Big Buck Bunny* © 2008 Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 ## Demo
 
@@ -28,7 +30,7 @@ No installation or account is required. It is useful for quickly reviewing movie
 - Clear **Video → Frames → Generate → Result** workflow
 - Desktop highlights the step currently being worked on
 - Mobile uses fixed **Video / Frames / Generate / Result** page tabs
-- STEP 3 shows a **generation summary** for video, frame count, output resolution, and timestamps
+- The **Generation settings** panel summarizes the video, frame count, output resolution, and timestamps
 - After a successful generation, changed settings show **“Changes not yet applied”**
 - Changing settings keeps the current result visible; the result is refreshed **only when Generate contact sheet is pressed**
 - Full-screen result viewer with pinch / wheel zoom and drag panning
@@ -44,7 +46,7 @@ No installation or account is required. It is useful for quickly reviewing movie
 1. Drop a video onto the page or choose one from the file picker.
 2. Choose **12 / 24 / 48 frames**.
 3. Choose the output resolution and enable or disable timestamps as needed.
-4. Review the generation summary in STEP 3.
+4. Review the settings in **Generation settings**.
 5. Press **Generate contact sheet**.
 6. Review the result. Tap or click the image to open the zoom viewer.
 7. Edit the filename or switch PNG / JPEG if needed, then press **Save image**.
@@ -62,13 +64,13 @@ More frames provide a finer timeline overview, but each cell becomes smaller. Th
 
 ## Settings and regeneration
 
-After a successful generation, changing the video, frame count, output resolution, or timestamp option does not erase the current result. STEP 3 shows **“Changes not yet applied”**, and the new settings are applied the next time **Generate contact sheet** is pressed.
+After a successful generation, changing the video, frame count, output resolution, or timestamp option does not erase the current result. The **Generation settings** panel shows **“Changes not yet applied”**, and the new settings are applied the next time **Generate contact sheet** is pressed.
 
 If regeneration is requested with exactly the same video, frame count, output resolution, and timestamp setting, the app avoids repeating the same expensive operation and instead guides the user back to the video or frame-count settings.
 
 ### Stop and keep the last result
 
-Use **Stop generation** while generating to cancel the current attempt. The last successful result remains available after cancellation or failure, including its original frame timestamps and editable save filename. The result identifies the source video it belongs to; a newly selected video does not change that result until generation succeeds.
+Choose **Stop generation** by the progress bar, then confirm to cancel the current attempt. The last successful result remains available after cancellation or failure, including its original frame timestamps and editable save filename. The result identifies the source video it belongs to; a newly selected video does not change that result until generation succeeds.
 
 When only timestamp visibility changes, pressing **Generate contact sheet** redraws the cached frames instead of extracting them again. A different video, frame count, or output resolution requires fresh extraction. Only the latest successful extraction is cached in memory; reloading the page clears it.
 
@@ -81,7 +83,7 @@ When only timestamp visibility changes, pressing **Generate contact sheet** redr
 | High | 480 px | 420 px | 330 px |
 | Ultra (PC-oriented) | 960 px | 840 px | 660 px |
 
-Values specify the long edge of each thumbnail; final sheet dimensions depend on video geometry. Standard remains the default. High can make fine details easier to inspect, but uses more memory and may take longer, especially on phones. Ultra doubles High's long edge and uses approximately four times the image memory. Choose it on a PC with ample memory; use Standard or Light if a phone cannot generate a sheet. Both warnings are localized, and the four controls form a two-by-two grid on narrow screens. No mode can recover detail absent from the source. Viewer zoom only magnifies the generated image.
+Values specify the long edge of each thumbnail; final sheet dimensions depend on video geometry. Standard remains the default. High can make fine details easier to inspect, but uses more memory and may take longer, especially on phones. Ultra doubles High's long edge and uses approximately four times the image memory. Choose it on a PC with ample memory; use Standard or Light if a phone cannot generate a sheet. The resolution menu shows the long edge in pixels for each option and updates when you change the frame count. No mode can recover detail absent from the source. Viewer zoom only magnifies the generated image.
 
 Ultra uses exactly one extraction Worker, even on a high-capacity device or when a two-Worker override is supplied to the helper. Sizes up to 640 px retain the existing conservative one/two-Worker selection and single retry after a parallel failure. Runtime arguments accept integer long edges from 96 through 960 px and are checked before any Worker starts. The Builder must support this range and reject actual sheet geometry above 25,000,000 pixels before allocating its output. The app independently checks decoded PPM, merged output, and Canvas dimensions against the same limit. The guard uses actual geometry rather than assuming square thumbnails, so a valid 640 px custom-column sheet remains supported, including 48 frames in 15 columns (24,576,000 pixels for square cells).
 
@@ -98,7 +100,7 @@ The largest built-in output is 48 square Ultra frames: **5280 × 3960 = 20,908,8
 | Mouse drag | Pan while zoomed on desktop |
 | Double-tap / double-click | Toggle fitted view and 100% |
 | **Fit** | Fit the entire contact sheet |
-| **100%** | Show actual pixel size |
+| Zoom percentage at the bottom | Show at 100% (actual pixel size) |
 
 Viewer zoom affects only inspection. It does not change the saved image or its resolution.
 
@@ -157,6 +159,10 @@ The repository includes a workflow that builds the standalone HTML and deploys i
 3. Push to `main` or run the deployment workflow manually.
 4. After a successful deployment, the app is available at `https://ttomohisa.github.io/htmlapps-video-contact-sheet/`.
 
+## GitHub Releases
+
+When a change with a new version in `app.config.json` lands on `main`, GitHub Actions builds and verifies it before creating its `v<version>` tag and release. The release includes the standalone HTML, self-extracting HTML, ZIP, SHA-256 checksums, and the corresponding FFmpeg source archive. An already published version is skipped. If publishing fails, rerun the workflow for the same commit.
+
 ## Repository layout
 
 ```text
@@ -179,4 +185,4 @@ The repository includes a workflow that builds the standalone HTML and deploys i
 
 The selected video is processed locally in the browser. The app's CSP blocks runtime network access.
 
-The application source is released under the [MIT License](LICENSE). The generated standalone HTML also contains FFmpeg-derived components; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for licenses and corresponding-source information.
+The application source is released under the [MIT License](LICENSE). The standalone HTML bundles an FFmpeg core under LGPL-2.1-or-later. Open **How to use & notes → About this app** for the licenses, third-party notices, and corresponding source. See [Third-party notices](THIRD_PARTY_NOTICES.md) and [Rebuilding the bundled FFmpeg](docs/FFMPEG-REBUILD.md).

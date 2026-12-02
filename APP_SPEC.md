@@ -8,7 +8,7 @@ Create a single local image that summarizes a video by sampling evenly across it
 
 - In Japanese, the language button displays `EN` and its accessible name and tooltip are `英語に切り替え`; in English, it displays `JA` with `Switch to Japanese`.
 - Help open/close accessible names and tooltips follow the current language, including after repeated language switches while Help is open.
-- Header and Help versions derive from `app.config.json` and display the complete `vX.Y.Z` value at every width, including narrow phones.
+- The version derives from `app.config.json` and appears in Help on all screen sizes and in the desktop footer.
 - Help remains dismissible with its close button, the backdrop, and Escape. Existing layout, privacy wording, mobile page tabs, and video/export behavior remain unchanged.
 - Language switches preserve the current progress phase and percentage, and show the ready-result subtitle while a result exists, including when settings have pending changes. They never restart generation, clear results, change output filenames/metadata, or hide generation errors.
 
@@ -28,7 +28,7 @@ After a video is selected, the app attempts a lightweight browser-native preview
 
 ## Zoom preview
 
-After generation, the result canvas can be opened in a full-screen inspection viewer without changing the saved image. Touch devices support pinch zoom and one-finger panning; desktop supports mouse-wheel zoom and drag panning. Fit and 100% controls are always available, and double-tap/double-click toggles 100% view.
+After generation, the result canvas can be opened in a full-screen inspection viewer without changing the saved image. Touch devices support pinch zoom and one-finger panning; desktop supports mouse-wheel zoom and drag panning. Fit sits next to Close. The percentage button below the image shows the current zoom and returns it to 100%. Double-tap/double-click toggles fit and 100%.
 
 ## Output filename
 
@@ -42,7 +42,7 @@ The filename is a sanitized displayed output basename with its terminal image ex
 
 ## Unchanged regeneration guard
 
-The app records a signature of the last successful generation using source file identity (name, size, lastModified) plus the selected frame count. If Generate/Regenerate is invoked again with the same signature and the previous result is still current, a confirmation dialog is shown before repeating the expensive operation.
+The app records a signature of the last successful generation using the selected File object identity, frame count, output resolution, and timestamp setting. If Generate/Regenerate is invoked with the same signature while that result is current, a dialog directs the user to the video or frame settings.
 
 ## Mobile UX
 
@@ -53,7 +53,7 @@ At phone widths the fixed bottom bar contains exactly four page tabs:
 - Generate
 - Result
 
-Tapping a tab switches the visible page itself; it does not scroll to a section on one long page. Generate remains a normal button inside the Generate page, while saving remains inside the Result page.
+Tapping a tab switches the visible page itself; it does not scroll to a section on one long page. The Generate page summarizes settings after a video is selected. The Result page shows save controls below the preview. Completion opens Result while Generate is still the current page.
 
 ## Privacy and network boundary
 
@@ -73,7 +73,7 @@ The pinned FFmpeg JavaScript and WebAssembly assets are embedded from the Builde
 
 ## Modal accessibility and responsive audit
 
-Keep the existing sticky/scrolling overlay shells. A shared lifecycle makes the background inert, locks document scrolling, traps forward/reverse Tab, and restores the correct opener. Regeneration navigation focuses the destination page. The header wraps without hiding the version. The local-processing badge uses a decorative shield without changing the privacy claim. See `docs/LAYOUT_AUDIT.md` for coverage and environment limits.
+Keep the existing sticky/scrolling overlay shells. A shared lifecycle makes the background inert, locks document scrolling, traps forward/reverse Tab, and restores the correct opener. Regeneration navigation focuses the destination page. The desktop local-processing badge uses a decorative shield. See `docs/LAYOUT_AUDIT.md` for the original audit.
 
 ## Bounded parallel extraction
 
@@ -89,9 +89,9 @@ Keep the existing sticky/scrolling overlay shells. A shared lifecycle makes the 
 - Stop uses an attempt-specific AbortSignal and prevents stale progress, success, errors, and delayed navigation from affecting a later attempt. Only the current successful attempt commits a replacement result.
 - Cache at most one committed RGB sheet and its metadata. Timestamp-only generation redraws it without FFmpeg extraction; source identity, frame count, and output resolution form the extraction cache key. Equal filename/size/mtime alone do not identify the same File.
 - Keep the explicit Generate action for pending settings.
-- Offer Light / Standard / High / Ultra resolution at STEP 2, in the generation summary, and in the result's source label. Thumbnail long edges for 12/24/48 frames are respectively 160/140/110, 320/280/220 (default), 480/420/330, and 960/840/660. The four controls use a two-by-two grid at widths up to 600 px.
+- Offer Light / Standard / High / Ultra resolution in the frame count panel, in the generation summary, and in the result's source label. Thumbnail long edges for 12/24/48 frames are respectively 160/140/110, 320/280/220 (default), 480/420/330, and 960/840/660. Use one select control with each option labeled with its current long edge in pixels.
 - Preserve the existing localized High warning. Add a separate Japanese/English Ultra warning that identifies it as PC-oriented, doubles High's long edge, and uses about four times the image memory. Higher resolution cannot recover absent source detail.
 - Runtime thumbnail arguments accept only integers in the inclusive range 96–960. Require a Builder with the matching range and an actual-output geometry cap of 25,000,000 pixels checked before allocation. Independently reject over-cap PPM headers, partition output, and Canvas dimensions in the app. Do not reject valid non-square geometry with a pessimistic count × thumbnail-size² check. Preserve legacy 640 px custom-column geometry, including 48 square frames in 15 columns (9600 × 2560 = 24,576,000 pixels).
 - Built-in Ultra square-sheet sizes are 3840 × 2880 (12), 5040 × 3360 (24), and 5280 × 3960 (48). The largest contains 20,908,800 pixels: 62,726,400 bytes of cached RGB plus 83,635,200 bytes for one RGBA surface, totaling 146,361,600 bytes. The general 25M cap bounds an RGB payload to 75,000,000 bytes and one RGBA surface to 100,000,000 bytes. These are buffer-size bounds, not process peak-memory bounds; WASM/decoder allocations, temporary RGBA data, previous retained results, browser/preview copies, and PNG/JPEG encoding are additional.
 - Ultra extraction starts one Worker and does not retry a single-Worker failure. Stop, transactional result replacement, prior-source CSV ownership, timestamp-only cached redraw, and editable export names work identically in all modes. Avoid an unbounded history of RGB/canvas buffers.
-- Preserve version 1.0.6, WORKERFS, runtime network blocking, existing mobile tabs, image and CSV exports, and editable output names.
+- Preserve WORKERFS, runtime network blocking, existing mobile tabs, image and CSV exports, and editable output names.

@@ -5,8 +5,8 @@ const { version } = require('../app.config.json');
 const vm = require('node:vm');
 
 const localized = {
-  ja: { language: 'EN', target: '英語に切り替え', help: '使い方と注意事項', close: '閉じる', privacy: '完全ローカル処理', tagline: '動画全体を一枚で見渡す', introTitle: '動画の流れを一枚の画像に' },
-  en: { language: 'JA', target: 'Switch to Japanese', help: 'How to use & notes', close: 'Close', privacy: 'Fully local processing', tagline: 'See the whole video at a glance.', introTitle: 'Turn a video into one visual overview.' }
+  ja: { language: 'EN', target: '英語に切り替え', help: '使い方と注意事項', close: '閉じる', privacy: '完全ローカル処理', sourceDescription: '動画からコマを抜き出して、1枚の画像にまとめます。', dropTitle: '動画をここにドロップ', fileFallback: 'ファイルから選択' },
+  en: { language: 'JA', target: 'Switch to Japanese', help: 'How to use & notes', close: 'Close', privacy: 'Fully local processing', sourceDescription: 'Combine frames from a video into a single image.', dropTitle: 'Drop a video here', fileFallback: 'Choose from files' }
 };
 function assertHeader(f, lang) {
   const expected = localized[lang];
@@ -20,13 +20,13 @@ function assertHeader(f, lang) {
     assert.equal(button.getAttribute('title'), label, `${id} tooltip in ${lang}`);
   }
   assert.equal(f.nodes.find(n => n.dataset.i18n === 'local').textContent, expected.privacy);
-  for (const key of ['tagline', 'introTitle']) {
+  for (const key of ['sourceDescription', 'dropTitle', 'fileFallback']) {
     assert.equal(f.nodes.find(n => n.dataset.i18n === key).textContent, expected[key], `${key} copy in ${lang}`);
   }
 }
-test('initial Japanese overview copy matches the localized text', () => {
+test('initial Japanese file picker copy matches the localized text', () => {
   const { html } = require('./runtime-harness.cjs');
-  for (const key of ['tagline', 'introTitle']) {
+  for (const key of ['sourceDescription', 'dropTitle', 'fileFallback']) {
     assert.equal(html.match(new RegExp(`data-i18n="${key}">([^<]*)<`))[1], localized.ja[key]);
   }
 });
@@ -63,18 +63,21 @@ for (const language of ['ja', 'en']) test(`Help retains button, backdrop and Esc
   await f.context.document.emit('keydown', { key: 'Escape' });
   assert.equal(dialog.classList.contains('hidden'), true);
 });
-for (const appVersion of [undefined, '9.8.7']) test(`header and Help render full canonical version ${appVersion || version}`, async () => {
-  const f = fixture({ language: 'ja', mobile: true, appVersion });
-  const expected = `v${appVersion || version}`;
-  assert.equal(vm.runInContext('APP_VERSION', f.context), appVersion || version, 'runtime version derives from the embedded app configuration');
-  assert.equal(f.nodes.filter(n => n.classList.contains('version-text')).length, 0, 'version prefix must not use the narrow-screen hidden class');
-  const badge = f.nodes.find(n => n.classList.contains('ver'));
-  const helpVersion = f.nodes.find(n => n.classList.contains('tech'));
-  assert.equal(badge.textContent, expected);
-  assert.equal(helpVersion.textContent, `Video Contact Sheet ${expected}`);
-  await f.get('langBtn').click();
-  assert.equal(badge.textContent, expected);
-  assert.equal(helpVersion.textContent, `Video Contact Sheet ${expected}`);
+for (const appVersion of [undefined, '9.8.7']) test(`Help and footer show the configured version ${appVersion || version}`, async () => {
+  const f = fixture({ language: 'ja', appVersion });
+  const expected = appVersion || version;
+  assert.equal(f.nodes.find(n => n.tagName === 'H1').textContent.trim(), 'Video Contact Sheet');
+  assert.equal(f.nodes.some(n => n.attrs.id === 'appVersion' || n.classList.contains('ver')), false);
+  const license = require('node:fs').readFileSync(require('node:path').join(__dirname, '../LICENSE'), 'utf8');
+  assert.equal(f.get('appLicenseText').textContent.trim(), license.trim());
+  for (const title of ['アプリ情報', 'About this app']) {
+    assert.equal(f.nodes.find(n => n.dataset.i18n === 'buildInfo').textContent, title);
+    assert.equal(f.get('footerVersion').textContent, 'v' + expected);
+    assert.equal(f.get('buildVersion').textContent, expected);
+    const utc = vm.runInContext('BUILD_MANIFEST.generatedAtUtc', f.context);
+    assert.equal(f.get('builtAt').textContent, utc ? utc.slice(0, 16).replace('T', ' ') + ' UTC' : '—');
+    await f.get('langBtn').click();
+  }
 });
 
 // Keep the supplied artwork, favicon, and header in sync across shipped representations.

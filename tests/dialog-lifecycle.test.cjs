@@ -21,8 +21,10 @@ test('Tab and Shift+Tab wrap Help controls instead of reaching background', asyn
   const f = fixture(); await openHelp(f);
   assert.equal(activeId(f), 'helpClose');
   // The VM does not simulate native Tab defaults: exercise both actual boundaries.
+  const last = f.get('helpContent').querySelectorAll('[href]').at(-1);
+  last.focus();
   await key(f, 'Tab'); assert.equal(activeId(f), 'helpContent');
-  await key(f, 'Tab', true); assert.equal(activeId(f), 'helpClose');
+  await key(f, 'Tab', true); assert.equal(f.context.document.activeElement, last);
   await key(f, 'Escape'); assert.equal(activeId(f), 'helpBtn');
 });
 test('backdrop dismissal restores focus; an inside click does not close Help', async () => {
@@ -56,7 +58,6 @@ test('repeated open/close restores prior inert state without duplicate modal own
 test('modal page-lock and wrapping title preserve existing scroll shells', () => {
   assert.match(html,/html:has\(body\.modal-open\),body\.modal-open\{overflow:hidden\}/);
   assert.match(html,/\.brand h1\{[^}]*white-space:normal/);
-  assert.match(html,/\.ver\{[^}]*display:inline-block/);
   assert.match(html,/\.head-actions\{[^}]*flex:none/);
   assert.match(html,/\.dialog\{[^}]*overflow:auto/);
   assert.match(html,/\.dialog-head\{position:sticky/);
