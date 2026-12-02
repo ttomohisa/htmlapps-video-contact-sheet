@@ -5,8 +5,8 @@ const { version } = require('../app.config.json');
 const vm = require('node:vm');
 
 const localized = {
-  ja: { language: 'EN', target: '英語に切り替え', help: '使い方と注意事項', close: '閉じる', privacy: '完全ローカル処理', dropTitle: '動画をここにドロップ', fileFallback: 'ファイルから選択' },
-  en: { language: 'JA', target: 'Switch to Japanese', help: 'How to use & notes', close: 'Close', privacy: 'Fully local processing', dropTitle: 'Drop a video here', fileFallback: 'Choose from files' }
+  ja: { language: 'EN', target: '英語に切り替え', help: '使い方と注意事項', close: '閉じる', privacy: '完全ローカル処理', sourceDescription: '動画からコマを抜き出して、1枚の画像にまとめます。', dropTitle: '動画をここにドロップ', fileFallback: 'ファイルから選択' },
+  en: { language: 'JA', target: 'Switch to Japanese', help: 'How to use & notes', close: 'Close', privacy: 'Fully local processing', sourceDescription: 'Combine frames from a video into a single image.', dropTitle: 'Drop a video here', fileFallback: 'Choose from files' }
 };
 function assertHeader(f, lang) {
   const expected = localized[lang];
@@ -20,13 +20,13 @@ function assertHeader(f, lang) {
     assert.equal(button.getAttribute('title'), label, `${id} tooltip in ${lang}`);
   }
   assert.equal(f.nodes.find(n => n.dataset.i18n === 'local').textContent, expected.privacy);
-  for (const key of ['dropTitle', 'fileFallback']) {
+  for (const key of ['sourceDescription', 'dropTitle', 'fileFallback']) {
     assert.equal(f.nodes.find(n => n.dataset.i18n === key).textContent, expected[key], `${key} copy in ${lang}`);
   }
 }
 test('initial Japanese file picker copy matches the localized text', () => {
   const { html } = require('./runtime-harness.cjs');
-  for (const key of ['dropTitle', 'fileFallback']) {
+  for (const key of ['sourceDescription', 'dropTitle', 'fileFallback']) {
     assert.equal(html.match(new RegExp(`data-i18n="${key}">([^<]*)<`))[1], localized.ja[key]);
   }
 });
