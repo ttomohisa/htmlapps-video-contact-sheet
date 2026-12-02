@@ -161,7 +161,7 @@ Video Contact Sheetは長時間動画を先頭から最後まで全フレーム�
 
 ```text
 .
-├─ src/index.template.html            # アプリ本体テンプレート
+├─ src/index.template.html            # HTMLテンプレート
 ├─ video-contact-sheet.html           # 完全内包版HTML
 ├─ assets/
 │  ├─ favicon.svg
@@ -179,4 +179,4 @@ Video Contact Sheetは長時間動画を先頭から最後まで全フレーム�
 
 選択した動画はブラウザー内で処理されます。アプリのCSPでは実行時ネットワーク通信を遮断しています。
 
-アプリ本体は [MIT License](LICENSE) です。単一HTMLに同梱するFFmpegコアにはLGPL-2.1-or-laterが適用されます。「使い方と注意事項」から「アプリ情報」を開くと、ライセンス全文、第三者通知、対応ソースの入手先を確認できます。[第三者通知](THIRD_PARTY_NOTICES.md)と[FFmpegの再ビルド手順](docs/FFMPEG-REBUILD.md)も参照してください。
+Video Contact Sheetのソースコードは [MIT License](LICENSE) です。単一HTMLに同梱するFFmpegコアにはLGPL-2.1-or-laterが適用されます。「使い方と注意事項」から「アプリ情報」を開くと、ライセンス全文、第三者通知、対応ソースの入手先を確認できます。[第三者通知](THIRD_PARTY_NOTICES.md)と[FFmpegの再ビルド手順](docs/FFMPEG-REBUILD.md)も参照してください。
