@@ -12,7 +12,7 @@ if (-not (Test-Path $fullPath)) { throw "Standalone HTML not found: $fullPath" }
 $content = [System.IO.File]::ReadAllText($fullPath, [System.Text.Encoding]::UTF8)
 $errors = New-Object System.Collections.Generic.List[string]
 
-foreach ($placeholder in @("__APP_CONFIG_JSON__", "__BUILD_MANIFEST_JSON__", "__EMBEDDED_ASSET_BUNDLE_JSON__")) {
+foreach ($placeholder in @("__REPOSITORY_URL__", "__APP_CONFIG_JSON__", "__BUILD_MANIFEST_JSON__", "__EMBEDDED_ASSET_BUNDLE_JSON__")) {
   if ($content.Contains($placeholder)) { $errors.Add("Unresolved placeholder: $placeholder") }
 }
 if ($content -match '<script[^>]+src\s*=') { $errors.Add("External script reference found.") }
