@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-14
 
 - Add Full sheet and Frame gallery views with individual frame enlargement, timestamp copying and native playback from the sampled time. Saved images and CSV keep their original layout.
 - Hide the local-processing badge in phone layouts regardless of input device. Keep the selected phone tab in landscape, enlarge navigation targets and move the zoom hint off the image. Remove decorative gradients and redundant panel and summary borders.
