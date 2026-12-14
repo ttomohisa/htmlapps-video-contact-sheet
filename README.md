@@ -28,8 +28,9 @@ No installation or account is required. It is useful for quickly reviewing movie
 - Local decoding for H.264, HEVC/H.265, VP8/VP9, AV1, MPEG-4, MJPEG, ProRes, and other enabled codecs
 - Lightweight source thumbnail when browser-native decoding is available
 - Clear **Video → Frames → Generate → Result** workflow
-- Desktop highlights the step currently being worked on
-- Mobile uses fixed **Video / Frames / Generate / Result** page tabs
+- Desktop highlights the current heading without a gradient or extra frame
+- Phones keep the fixed **Video / Frames / Generate / Result** tabs in portrait and landscape
+- Switch between **Saved layout** and **3-column view** without another extraction. Enlarge a frame, copy its time or play the original video from there when supported
 - The **Generation settings** panel summarizes the video, frame count, output resolution, and timestamps
 - After a successful generation, changed settings show **“Changes not yet applied”**
 - Changing settings keeps the current result visible; the result is refreshed **only when Generate contact sheet is pressed**
@@ -48,7 +49,7 @@ No installation or account is required. It is useful for quickly reviewing movie
 3. Choose the output resolution and enable or disable timestamps as needed.
 4. Review the settings in **Generation settings**.
 5. Press **Generate contact sheet**.
-6. Review the result. Tap or click the image to open the zoom viewer.
+6. In **Saved layout**, tap the image to zoom. In **3-column view**, choose a single frame to inspect.
 7. Edit the filename or switch PNG / JPEG if needed, then press **Save image**.
 8. Optionally press **Save timestamps (CSV)** to download a review index for the current result.
 
@@ -60,7 +61,13 @@ No installation or account is required. It is useful for quickly reviewing movie
 | **24** | 6 × 4 | Balanced default for normal use |
 | **48** | 8 × 6 | Closer inspection of long or information-dense footage |
 
-More frames provide a finer timeline overview, but each cell becomes smaller. The zoom viewer is especially useful for 48-frame results on a phone.
+### Review individual frames
+
+**3-column view** rearranges cached frames for inspection only. For example, a 24-frame sheet appears in three columns on screen but still saves as 6 × 4. PNG, JPEG and CSV keep the original sheet layout. The times under the frames remain visible even if image timestamps are off.
+
+Select a frame to enlarge it. Use the previous and next buttons or the left and right arrow keys to step through the sheet. **Copy time** copies the displayed time to the nearest millisecond. If clipboard access is unavailable, select the time and copy it manually.
+
+**Play from here** appears if the browser can decode the original video. Playback seeks to the stored sample time, not the rounded display value. Browser seeking can vary by format. A video that works for extraction might not play in the browser. You can still inspect its frames and copy their times.
 
 ## Settings and regeneration
 
@@ -70,7 +77,7 @@ If regeneration is requested with exactly the same video, frame count, output re
 
 ### Stop and keep the last result
 
-Choose **Stop generation** by the progress bar, then confirm to cancel the current attempt. The last successful result remains available after cancellation or failure, including its original frame timestamps and editable save filename. The result identifies the source video it belongs to; a newly selected video does not change that result until generation succeeds.
+Choose **Stop generation** by the progress bar, then confirm to cancel the current attempt. The last successful result remains available after cancellation or failure, including its original frame timestamps and editable save filename. The result identifies its original video and shows when it no longer matches the input or settings. Frame playback, image and CSV still belong to that original video until a new generation succeeds. Clearing the input changes **Regenerate** to **Choose a video**. Reload the page to discard the retained result and its source.
 
 When only timestamp visibility changes, pressing **Generate contact sheet** redraws the cached frames instead of extracting them again. A different video, frame count, or output resolution requires fresh extraction. Only the latest successful extraction is cached in memory; reloading the page clears it.
 
@@ -112,7 +119,7 @@ The initial filename is based on the source video and frame count, for example:
 movie_contact-sheet_24.png
 ```
 
-You can edit it before saving. Switching between PNG and JPEG preserves the basename and normalizes only the extension.
+You can edit it before saving. Switching between PNG and JPEG replaces only a final `.png`, `.jpg` or `.jpeg` extension. For example, `review.v2` becomes `review.v2.png` or `review.v2.jpg`. An encoding error appears beside the save controls, and you can retry without losing the result.
 
 ## Timestamp CSV
 

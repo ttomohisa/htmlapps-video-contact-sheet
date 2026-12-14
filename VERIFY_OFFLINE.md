@@ -12,6 +12,15 @@ The generated HTML must contain a CSP with `connect-src 'none'` and no external 
 
 For a browser check, DevTools → Network should show no network requests from the app itself. Blob URLs used for the preview and Worker are local browser objects, not uploads.
 
+## Review and recovery checks
+
+Repeat on both HTML variants in Japanese and English. In a touch viewport, rotate from 360 × 780 to 780 × 360 on each tab. Verify four fixed tabs, one visible page, and the same selection. Check that a short desktop with a mouse still uses the desktop layout.
+
+1. Generate 12, 24 and 48 frames. Save PNG, JPEG and CSV, then switch to **3-column view**. Check every row, including the last. Confirm that switching views starts no new Worker. Compare the saved bytes before and after viewing: the original 4, 6 or 8 columns and CSV positions must not change.
+2. Select a cell, navigate forward/back, and check the millisecond display against the CSV actual seconds. Test Copy with clipboard permission granted and denied. Test **Play from here** with a browser-supported source and an extraction-only source. Verify the still and time remain usable if native playback fails. Close with Escape and the close button; verify focus returns and audio stops.
+3. Clear the input. Confirm **Choose a video** now focuses the picker. Select a different file, then stop or fail generation. Verify the previous result is labeled and still plays the original video, and that progress is hidden after failure. Choose a valid input: the old error and log must disappear. Retry and confirm the new result owns playback and exports.
+4. Type a dotted filename such as lecture.2026.12 or review.v2. Blur the field and toggle PNG/JPEG; check both image and CSV names. Simulate a null Blob or throwing encoder, confirm a visible save error, and retry.
+
 ## Ultra resolution checks
 
 - Build with the pinned released Builder that supports integer thumbnail long edges from 96 through 960 px and a 25,000,000-pixel actual-output cap. Do not substitute an unreleased Builder artifact.

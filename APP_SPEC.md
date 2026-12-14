@@ -30,15 +30,23 @@ After a video is selected, the app attempts a lightweight browser-native preview
 
 After generation, the result canvas can be opened in a full-screen inspection viewer without changing the saved image. Touch devices support pinch zoom and one-finger panning; desktop supports mouse-wheel zoom and drag panning. Fit sits next to Close. The percentage button below the image shows the current zoom and returns it to 100%. Double-tap/double-click toggles fit and 100%.
 
+## Frame review
+
+- **Saved layout** retains the existing zoomable sheet. **3-column view** is an explicit display choice. Use the last committed RGB and sample indexes, not a second extraction or a copy of the labeled output canvas. Preserve the choice across phone rotation, tab changes and replacement. If the grid cannot render, fall back to the saved layout with a visible error.
+- One reusable source cell and at most 48 previews with long edges up to 240 px bound additional grid memory. Enlarge one original cell at a time. Preserve the sheet, CSV order and positions, image format, filename, extraction cache and metadata.
+- Show decoded times to the nearest millisecond even when the saved overlay is off. Write only that text to the clipboard and only after the explicit Copy action. If denied, offer manual selection without reading the clipboard.
+- The frame viewer supports previous/next, arrow keys, Close and Escape with modal focus handling. Probe a local Blob URL belonging to the **committed File**. Offer playback only on native video decode and explicit action, seeking to unrounded actualSeconds. Unsupported media must leave the still, time and export intact. Pause on frame changes. Release the player and URL on close, failure or successful replacement. Ignore stale callbacks.
+- When a new selection or settings differ, mark the result as previous. Clearing the input leaves the previous result playable and exportable, but points the regeneration action to the picker. Hide progress on failure and clear attempt-specific status and log on source replacement or removal.
+
 ## Output filename
 
-After generation, the save filename is editable beside the format and save controls. Switching PNG/JPEG normalizes the extension without discarding the user-entered basename.
+After generation, the save filename is editable beside the format and save controls. Switching PNG/JPEG replaces only a final PNG, JPG or JPEG extension. Keep dotted names such as review.v2 or lecture.2026.12 intact. Handle null Blob, encoding and download-trigger errors in Result without changing the saved canvas.
 
 ## Timestamp CSV export
 
 A secondary local CSV action exports only the current successful result’s stored sample metadata. Columns are `frame,row,column,actual_seconds,timestamp`; positions are 1-based and stored sample order is preserved. Decoded seconds are not recalculated. Timestamp strings reuse the image label formatter regardless of overlay setting. CSV uses UTF-8 with CRLF rows and conventional escaping. No source or user-entered text is included in cells.
 
-The filename is a sanitized displayed output basename with its terminal image extension removed and `_timestamps.csv` appended; blank/all-dot names use `contact-sheet`. Export is disabled without a generated result and complete finite metadata; invalid metadata shows a localized error in Result. Pending settings do not affect export until successful regeneration. No runner calls, Canvas changes, network, clipboard, storage, or dependencies are added. Each image save captures its normalized filename before asynchronous encoding.
+The filename is a sanitized displayed output basename with its terminal image extension removed and `_timestamps.csv` appended; blank/all-dot names use `contact-sheet`. Export is disabled without a generated result and complete finite metadata; invalid metadata shows a localized error in Result. Pending settings do not affect export until successful regeneration. CSV export does not use the runner, canvas, network, clipboard, storage or external dependencies. Each image save captures its normalized filename before asynchronous encoding.
 
 ## Unchanged regeneration guard
 
@@ -46,7 +54,7 @@ The app records a signature of the last successful generation using the selected
 
 ## Mobile UX
 
-At phone widths the fixed bottom bar contains exactly four page tabs:
+At widths up to 600 CSS px and in short, coarse-pointer, non-hovering landscape viewports up to 600 CSS px high, the fixed bottom bar contains exactly four page tabs:
 
 - Video
 - Frames
