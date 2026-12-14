@@ -17,6 +17,10 @@ function fixture({ language = 'en', mobile = false, appVersion } = {}) {
       addEventListener(k, fn) { if (!listeners.has(k)) listeners.set(k, []); listeners.get(k).push(fn); }, removeEventListener() {},
       async emit(k, extra = {}) { const e = { target: this, preventDefault() {}, ...extra }; if (typeof this['on' + k] === 'function') await this['on' + k](e); for (const fn of listeners.get(k) || []) await fn(e); },
       click() { if (tag === 'a') downloads.push({ filename: this.download, blob: urls.get(this.href), url: this.href }); else if (!this.disabled) return this.emit('click'); },
+      append(...items) { for (const child of items) { child.parentElement = this; child.isConnected = true; this.children.push(child); } },
+      remove() { if (this.parentElement) this.parentElement.children.splice(this.parentElement.children.indexOf(this), 1); this.parentElement = null; this.isConnected = false; },
+      replaceChildren(...items) { for (const child of [...this.children]) child.remove(); this.append(...items); },
+      select() { this.selected = true; },
       replaceWith(replacement) { const index = this.parentElement.children.indexOf(this); this.parentElement.children[index] = replacement; replacement.parentElement = this.parentElement; if (replacement.attrs.id) ids.set(replacement.attrs.id, replacement); this.parentElement = null; this.isConnected = false; },
       scrollIntoView() {}, getBoundingClientRect() { return { left: 0, top: 0, width: 500, height: 500 }; },
       contains(other) { for (let n = other; n; n = n.parentElement) if (n === this) return true; return false; },
@@ -26,10 +30,19 @@ function fixture({ language = 'en', mobile = false, appVersion } = {}) {
       focus() { if (!this.disabled && !this.closest('[inert],.hidden')) document.activeElement = this; }
     };
     for (const [key, value] of Object.entries(attrs)) if (key.startsWith('data-')) node.dataset[key.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = value;
+    if (tag === 'video') {
+      node.pause = () => { node.paused = true; };
+      node.play = async () => { node.paused = false; };
+      node.load = () => {};
+    }
     if (tag === 'canvas') {
       const canvas = nativeCanvas?.createCanvas(1, 1); let w = 1, h = 1, ops = [];
       Object.defineProperties(node, { width: { get: () => canvas ? canvas.width : w, set(v) { w = v; if (canvas) canvas.width = v; ops = []; } }, height: { get: () => canvas ? canvas.height : h, set(v) { h = v; if (canvas) canvas.height = v; ops = []; } } });
       const ctx = canvas ? canvas.getContext('2d') : new Proxy({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), measureText: t => ({ width: t.length * 8 }) }, { get(o, k) { return o[k] ?? ((...a) => ops.push([k, ...a])); } });
+      if (canvas) {
+        const draw = ctx.drawImage.bind(ctx);
+        ctx.drawImage = (source, ...args) => draw(source.native || source, ...args);
+      }
       node.native = canvas; node.getContext = () => ctx;
       node.bytes = () => canvas ? canvas.toBuffer('image/png') : Buffer.from(JSON.stringify([w, h, ops]));
       node.toBlob = (callback, mime, quality) => { const bytes = canvas ? canvas.toBuffer(mime, mime === 'image/jpeg' ? Math.round(quality * 100) : undefined) : node.bytes(); encodes.push({ callback, mime, quality, bytes }); };
@@ -52,7 +65,7 @@ function fixture({ language = 'en', mobile = false, appVersion } = {}) {
   let nextResult;
   const context = { document, navigator: { language }, Blob, console, Uint8ClampedArray, performance, AbortController, DOMException,
     URL: { createObjectURL(blob) { const url = `blob:synthetic-${urls.size + 1}`; urls.set(url, blob); return url; }, revokeObjectURL(url) { revoked.push(url); } },
-    setTimeout(fn, delay) { timers.push({ fn, delay }); if (delay === 0) queueMicrotask(fn); return timers.length; }, clearTimeout() {}, requestAnimationFrame() {},
+    setTimeout(fn, delay) { timers.push({ fn, delay }); if (delay === 0) queueMicrotask(fn); return timers.length; }, clearTimeout() {}, requestAnimationFrame(fn) { fn(); return 1; }, cancelAnimationFrame() {},
     matchMedia: q => ({ matches: q.includes('max-width') ? mobile : q.includes('min-width') ? !mobile : false }), addEventListener() {}, scrollTo() {},
     BrowserFFmpeg: { async extractContactSheet(runner, opts) {
       extractions.push(opts);
@@ -76,6 +89,6 @@ function fixture({ language = 'en', mobile = false, appVersion } = {}) {
   const metadata = (count = 12) => ({ count, columns: count === 48 ? 8 : count === 24 ? 6 : 4, cellWidth: 12, cellHeight: 10, durationSeconds: 9000, codec: 'synthetic', sheetWidth: 48, sheetHeight: 30, samples: Array.from({ length: count }, (_, index) => ({ index, actualSeconds: index * 3600.125 + .125 })) });
   async function result(meta = metadata()) { api.state.file = { name: 'synthetic.mp4', size: 10, lastModified: 1 }; api.state.count = meta.count; nextResult = { meta, ppm: { width: 48, height: 30, pixels: new Uint8ClampedArray(48 * 30 * 3).fill(120) } }; await api.generate(); }
   function complete(i = 0, nullBlob = false) { const x = encodes[i]; x.callback(nullBlob ? null : new Blob([x.bytes], { type: x.mime })); }
-  return { api, get, nodes, context, result, metadata, runs, extractions, encodes, downloads, revoked, timers, complete, html, failNext() { nextResult = new Error('synthetic failure'); }, format: value => nodes.find(n => n.dataset.format === value).click() };
+  return { api, get, nodes, context, result, metadata, runs, extractions, encodes, downloads, revoked, urls, timers, complete, html, failNext() { nextResult = new Error('synthetic failure'); }, format: value => nodes.find(n => n.dataset.format === value).click() };
 }
 module.exports = { fixture, html };

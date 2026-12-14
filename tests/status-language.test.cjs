@@ -131,7 +131,8 @@ for (const language of ['ja', 'en']) {
     const message = f.get('error').textContent, pixels = f.get('canvas').bytes();
     assert.match(message, /synthetic failure/);
     for (let i = 0; i < 5; i++) {
-      assert.equal(f.get('error').textContent, message);
+      const prefix = f.api.state.lang === 'ja' ? '生成できませんでした: ' : 'Could not generate: ';
+      assert.equal(f.get('error').textContent, prefix + 'synthetic failure');
       assert.equal(f.get('error').classList.contains('hidden'), false);
       assert.equal(f.get('details').classList.contains('hidden'), false);
       assert.equal(f.api.state.generated, true); assert.equal(f.api.state.busy, false);
@@ -145,3 +146,23 @@ for (const language of ['ja', 'en']) {
     assert.equal(f.get('error').classList.contains('hidden'), true);
   });
 }
+
+test('unavailable runtime and invalid frame errors switch language and do not resurrect after a retry', async () => {
+  const f = fixture({ language: 'ja' });
+  f.context.BrowserFFmpeg.isSupported = () => false;
+  f.api.state.file = { name: 'sample.webm' };
+  f.api.applyLang(); f.api.updateActions();
+  assert.equal(f.get('generateBtn').disabled, true);
+  assert.match(f.get('error').textContent, /対応していません/);
+  await f.get('langBtn').click();
+  assert.match(f.get('error').textContent, /This browser lacks/);
+  f.context.BrowserFFmpeg.isSupported = () => true;
+  const bad = f.metadata(); bad.samples.length = 0;
+  await f.result(bad);
+  assert.match(f.get('error').textContent, /Could not generate: Generated frame metadata is invalid/);
+  await f.get('langBtn').click();
+  assert.match(f.get('error').textContent, /生成できませんでした: 生成結果のフレーム情報が無効/);
+  await f.result(); await f.get('langBtn').click();
+  assert.equal(f.get('error').textContent, '');
+  assert.ok(f.get('error').classList.contains('hidden'));
+});

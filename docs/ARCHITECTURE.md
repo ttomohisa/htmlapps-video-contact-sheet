@@ -6,7 +6,7 @@ Repository build time
        ↓
   GitHub Release + SHA256SUMS.txt
        ↓ verify
-  ffmpeg.js + ffmpeg.wasm
+  ffmpeg.js.gz + ffmpeg.wasm.gz
        ↓ embed
   video-contact-sheet.html
 
@@ -19,9 +19,11 @@ Browser runtime
        ↓ seek + decode selected frames
   RGB PPM + JSON metadata
        ↓
-  Canvas
-       ↓
-  PNG / JPEG save
+  Committed result: source File + RGB sheet + sample metadata
+       ├─ Canvas with optional labels → PNG / JPEG
+       ├─ Raw cells → frame gallery, enlarged still, time copy
+       ├─ Sample metadata → timestamp CSV
+       └─ Source Blob URL → optional browser-native playback
 ```
 
 The repository intentionally does not commit a `vendor/` copy of the Builder binary package. Build-time dependency resolution, checksum verification, manifests, standalone verification, self-extract generation, and GitHub Pages workflows mirror the Lossless Video Cutter repository.
@@ -31,6 +33,12 @@ The input File/Blob remains Blob-backed in the Worker and WORKERFS reads slices 
 ## Source thumbnail
 
 The selected-file thumbnail is deliberately separate from FFmpeg WASM. A temporary browser-native `<video>` reads the local Blob URL, captures a small representative frame to Canvas, and is immediately released. Failure is silent and leaves the fallback video icon visible, so unsupported browser codecs do not slow or block the FFmpeg generation path.
+
+## Result ownership and review
+
+A successful generation commits the source, settings, pixels and sample metadata together. Failed or cancelled attempts leave that result available. The three-column gallery reads individual cells from the committed RGB buffer without touching the export canvas or starting FFmpeg. It retains at most 48 small previews and one enlarged cell. Image and CSV downloads still use the original layout.
+
+A frame viewer probes a temporary Blob URL for the committed source, not a newly selected file. Native playback requires an explicit action and seeks to the unrounded decoded time. A codec the browser cannot play does not prevent frame review or export. Closing the viewer, replacing the result or encountering a playback failure releases the player and Blob URL.
 
 ## Bounded contact-sheet workers
 
