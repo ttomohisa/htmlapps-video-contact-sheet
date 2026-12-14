@@ -262,3 +262,72 @@ test('full-sheet zoom paints before encoding and cancels pending frames on close
   await f.get('zoomClose').click();
   assert.equal(f.revoked.length, 1);
 });
+
+test('all phone layouts hide the complete local badge, including narrow fine-pointer windows', () => {
+  const query = '(max-width:600px), (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:600px)';
+  const mobile = html.split('@media ' + query).slice(1).map(part => part.split('@media')[0]);
+  assert.ok(mobile.some(block => /\.app-description \.local[^{]*\{[^}]*display:\s*none/.test(block)));
+  assert.match(html, /\.local\{display:inline-flex/);
+});
+
+test('view choices, help, and save layout follow language without rebuilding the gallery', async () => {
+  const f = fixture({ language: 'ja', mobile: true });
+  assert.equal(f.api.state.count, 12);
+  await sheet(f, 24);
+  await f.get('gridViewBtn').click();
+  const first = f.get('frameGrid').children[0];
+  for (const [full, gallery, pages, hint] of [
+    ['画像全体', 'コマ一覧', 'ページ切り替え', /拡大.*保存画像は6列/],
+    ['Full sheet', 'Frame gallery', 'Mobile pages', /enlarge.*6 columns/]
+  ]) {
+    assert.equal(f.get('sheetViewBtn').textContent, full);
+    assert.equal(f.get('gridViewBtn').textContent, gallery);
+    assert.equal(f.get('gridViewBtn').getAttribute('aria-pressed'), 'true');
+    assert.equal(f.get('appMobileBottomBar').getAttribute('aria-label'), pages);
+    assert.match(f.get('gridHint').textContent, hint);
+    const help = f.nodes.find(n => n.dataset.i18n === 'howReview');
+    assert.ok(help.textContent.includes(full) && help.textContent.includes(gallery));
+    const save = f.nodes.find(n => n.dataset.i18n === 'how4');
+    assert.ok(f.nodes.indexOf(help) < f.nodes.indexOf(save));
+    assert.match(save.textContent, /CSV/);
+    assert.equal(f.get('frameGrid').children[0], first);
+    await f.get('langBtn').click();
+  }
+  assert.equal(f.extractions.length, 1);
+});
+
+test('touch double-tap toggles once, ignores synthetic dblclick and resets on cancellation, pinch and close', async () => {
+  const f = fixture({ mobile: true });
+  await f.result();
+  const area = f.get('zoomViewport');
+  area.getBoundingClientRect = () => ({ left: 0, top: 0, width: 48, height: 100 });
+  const open = async () => {
+    const pending = f.get('canvasShell').click();
+    f.complete(f.encodes.length - 1); await Promise.resolve(); f.get('zoomImage').onload(); await pending;
+    assert.equal(f.get('zoom100').textContent, '50%');
+  };
+  let now = 0;
+  f.context.performance = { now: () => now += 75 };
+  const point = (pointerId = 1, pointerType = 'touch') => ({ pointerType, pointerId, clientX: 20, clientY: 25, button: 0 });
+  const tap = async () => { await area.emit('pointerdown', point()); await area.emit('pointerup', point()); };
+  await open();
+  await tap();
+  assert.equal(f.get('zoom100').textContent, '50%');
+  await tap();
+  assert.equal(f.get('zoom100').textContent, '100%');
+  await area.emit('dblclick', point());
+  assert.equal(f.get('zoom100').textContent, '100%');
+  await tap(); await tap(); await area.emit('dblclick', { ...point(), sourceCapabilities: { firesTouchEvents: true } });
+  assert.equal(f.get('zoom100').textContent, '50%');
+  await tap(); await f.get('zoomClose').click(); await open(); await tap();
+  assert.equal(f.get('zoom100').textContent, '50%');
+  await area.emit('pointerdown', point()); await area.emit('pointercancel', point()); await tap();
+  assert.equal(f.get('zoom100').textContent, '50%');
+  await area.emit('pointerdown', point()); await area.emit('pointerdown', point(2));
+  await area.emit('pointerup', point(2)); await area.emit('pointerup', point()); await tap();
+  assert.equal(f.get('zoom100').textContent, '50%');
+  await area.emit('pointerdown', point(3, 'mouse')); await area.emit('pointerup', point(3, 'mouse'));
+  await area.emit('dblclick', point(3, 'mouse'));
+  assert.equal(f.get('zoom100').textContent, '100%');
+  await f.get('zoomClose').click();
+});

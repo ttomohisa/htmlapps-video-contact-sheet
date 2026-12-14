@@ -30,10 +30,10 @@ No installation or account is required. It is useful for quickly reviewing movie
 - Clear **Video → Frames → Generate → Result** workflow
 - Desktop highlights the current heading without a gradient or extra frame
 - Phones keep the fixed **Video / Frames / Generate / Result** tabs in portrait and landscape
-- Switch between **Saved layout** and **3-column view** without another extraction. Enlarge a frame, copy its time or play the original video from there when supported
+- Switch between **Full sheet** and **Frame gallery** without another extraction. Enlarge a frame, copy its time or play the original video from there when supported
 - The **Generation settings** panel summarizes the video, frame count, output resolution, and timestamps
 - After a successful generation, changed settings show **“Changes not yet applied”**
-- Changing settings keeps the current result visible; the result is refreshed **only when Generate contact sheet is pressed**
+- Keep the previous result until generation with the new settings succeeds
 - Full-screen result viewer with pinch / wheel zoom and drag panning
 - **Fit / 100%** controls and double-tap / double-click zoom toggle
 - Save as PNG or JPEG
@@ -49,7 +49,7 @@ No installation or account is required. It is useful for quickly reviewing movie
 3. Choose the output resolution and enable or disable timestamps as needed.
 4. Review the settings in **Generation settings**.
 5. Press **Generate contact sheet**.
-6. In **Saved layout**, tap the image to zoom. In **3-column view**, choose a single frame to inspect.
+6. Use **Full sheet** to preview the image you will save. In **Frame gallery**, select a frame to enlarge it.
 7. Edit the filename or switch PNG / JPEG if needed, then press **Save image**.
 8. Optionally press **Save timestamps (CSV)** to download a review index for the current result.
 
@@ -57,13 +57,13 @@ No installation or account is required. It is useful for quickly reviewing movie
 
 | Frames | Layout | Best for |
 | ---: | --- | --- |
-| **12** | 4 × 3 | Fast overview of the entire video |
-| **24** | 6 × 4 | Balanced default for normal use |
+| **12** (default) | 4 × 3 | Fast overview of the entire video |
+| **24** | 6 × 4 | A balance of detail and readability |
 | **48** | 8 × 6 | Closer inspection of long or information-dense footage |
 
 ### Review individual frames
 
-**3-column view** rearranges cached frames for inspection only. For example, a 24-frame sheet appears in three columns on screen but still saves as 6 × 4. PNG, JPEG and CSV keep the original sheet layout. The times under the frames remain visible even if image timestamps are off.
+**Frame gallery** arranges the sampled frames in three columns for inspection only, without extracting them again. For example, a 24-frame sheet appears in three columns on screen but still saves as 6 × 4. PNG, JPEG and CSV keep the original sheet layout. The times under the frames remain visible even if image timestamps are off.
 
 Select a frame to enlarge it. Use the previous and next buttons or the left and right arrow keys to step through the sheet. **Copy time** copies the displayed time to the nearest millisecond. If clipboard access is unavailable, select the time and copy it manually.
 
@@ -71,7 +71,7 @@ Select a frame to enlarge it. Use the previous and next buttons or the left and 
 
 ## Settings and regeneration
 
-After a successful generation, changing the video, frame count, output resolution, or timestamp option does not erase the current result. The **Generation settings** panel shows **“Changes not yet applied”**, and the new settings are applied the next time **Generate contact sheet** is pressed.
+After a successful generation, changing the video, frame count, output resolution, or timestamp option does not erase the current result. The **Generation settings** panel shows **“Changes not yet applied”**. Press **Generate contact sheet** or **Regenerate** in Result. The new sheet replaces the old one only after generation succeeds.
 
 If regeneration is requested with exactly the same video, frame count, output resolution, and timestamp setting, the app avoids repeating the same expensive operation and instead guides the user back to the video or frame-count settings.
 
@@ -125,7 +125,7 @@ You can edit it before saving. Switching between PNG and JPEG replaces only a fi
 
 **Save timestamps (CSV)** exports the last successfully generated sheet’s metadata with stable columns: `frame,row,column,actual_seconds,timestamp`. Frame, row, and column are 1-based sheet positions; rows retain the stored sample order. `actual_seconds` preserves the returned decoded time, while `timestamp` uses the same whole-second label as the image (not frame-accurate timecode), even with the overlay off.
 
-Pending video, frame-count, output-resolution, or timestamp changes do not affect the CSV until successful regeneration. The CSV filename uses the displayed output basename plus `_timestamps.csv`; no source filename or user text is included in its cells. Missing or invalid metadata produces an inline error without a partial CSV. CSV export is local and does not decode frames or modify the image.
+Pending video, frame-count, output-resolution, or timestamp changes do not affect the CSV until successful regeneration. The CSV filename uses the displayed output basename plus `_timestamps.csv`. If you clear the name, the CSV uses `contact-sheet_timestamps.csv` even when the default image name reappears. No source filename or user text is included in CSV cells. Missing or invalid metadata produces an inline error without a partial CSV. If file creation or download initiation fails, you can retry saving without regenerating. CSV export is local and does not decode frames or modify the image.
 
 Each image save also retains the name and PNG/JPEG format chosen when Save was pressed, even if you edit the filename or switch format while encoding finishes.
 
@@ -141,7 +141,7 @@ Each image save also retains the name and PNG/JPEG format chosen when Save was p
 .\build-standalone.bat
 ```
 
-Python, Node.js, and a local web server are not required for the normal build. Windows PowerShell is used.
+Python, Node.js, and a local web server are not required for the normal build. Windows PowerShell is used. Open the generated HTML in a browser that supports WebAssembly, Web Workers and DecompressionStream.
 
 ## How generation works
 
@@ -178,7 +178,8 @@ When a change with a new version in `app.config.json` lands on `main`, GitHub Ac
 ├─ video-contact-sheet.html           # Fully embedded standalone HTML
 ├─ assets/
 │  ├─ favicon.svg
-│  └─ screenshot.png
+│  ├─ screenshot.png
+│  └─ screenshot-en.png
 ├─ app.config.json                    # App metadata and version
 ├─ dependencies.json                  # Pinned dependency versions
 ├─ build-standalone.bat               # Windows build entry point
@@ -190,6 +191,6 @@ When a change with a new version in `app.config.json` lands on `main`, GitHub Ac
 
 ## Privacy and licenses
 
-The selected video is processed locally in the browser. The app's CSP blocks runtime network access.
+The selected video is processed locally in the browser. The desktop “Fully local processing” badge is hidden in the phone layout. Processing stays the same, and **How to use & notes → Privacy** remains available. The app's CSP blocks runtime network access.
 
 The application source is released under the [MIT License](LICENSE). The standalone HTML bundles an FFmpeg core under LGPL-2.1-or-later. Open **How to use & notes → About this app** for the licenses, third-party notices, and corresponding source. See [Third-party notices](THIRD_PARTY_NOTICES.md) and [Rebuilding the bundled FFmpeg](docs/FFMPEG-REBUILD.md).

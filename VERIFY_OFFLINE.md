@@ -2,7 +2,7 @@
 
 1. Run `build-standalone.bat` while online once so the pinned Builder release can be downloaded and embedded.
 2. Disconnect the machine from the network.
-3. Open `video-contact-sheet.html` directly with `file://` or open `dist/index.html`.
+3. Open `video-contact-sheet.html` directly with `file://` or open `dist/index.html`. Repeat using `dist/index.self-extract.html`.
 4. Select an MP4/MOV/MKV/WebM file, choose 12 / 24 / 48 frames and an output resolution, and generate a contact sheet.
 5. Confirm the image and timestamp CSV can be saved without reconnecting.
 6. Change only timestamp visibility and generate again; confirm the image changes while the decoded frame times stay the same.
@@ -14,12 +14,14 @@ For a browser check, DevTools → Network should show no network requests from t
 
 ## Review and recovery checks
 
-Repeat on both HTML variants in Japanese and English. In a touch viewport, rotate from 360 × 780 to 780 × 360 on each tab. Verify four fixed tabs, one visible page, and the same selection. Check that a short desktop with a mouse still uses the desktop layout.
+Repeat on both HTML variants in Japanese and English. In a touch viewport, rotate from 360 × 780 to 780 × 360 on each tab. Verify four fixed tabs, one visible page, and the same selection. The local-processing badge and shield must be hidden in both orientations and at 320, 390 and 600 CSS px with a mouse. Check that a short desktop with a mouse still uses the desktop layout and shows the badge. Help → Privacy remains available on all layouts.
 
-1. Generate 12, 24 and 48 frames. Save PNG, JPEG and CSV, then switch to **3-column view**. Check every row, including the last. Confirm that switching views starts no new Worker. Compare the saved bytes before and after viewing: the original 4, 6 or 8 columns and CSV positions must not change.
+1. Generate 12, 24 and 48 frames. Save PNG, JPEG and CSV, then switch from **Full sheet** (画像全体) to **Frame gallery** (コマ一覧). Check the gallery hint, every row including the last, and the selected view after a language switch. Confirm that switching views starts no new Worker. Compare the saved bytes before and after viewing: the original 4, 6 or 8 columns and CSV positions must not change.
 2. Select a cell, navigate forward/back, and check the millisecond display against the CSV actual seconds. Test Copy with clipboard permission granted and denied. Test **Play from here** with a browser-supported source and an extraction-only source. Verify the still and time remain usable if native playback fails. Close with Escape and the close button; verify focus returns and audio stops.
 3. Clear the input. Confirm **Choose a video** now focuses the picker. Select a different file, then stop or fail generation. Verify the previous result is labeled and still plays the original video, and that progress is hidden after failure. Choose a valid input: the old error and log must disappear. Retry and confirm the new result owns playback and exports.
-4. Type a dotted filename such as lecture.2026.12 or review.v2. Blur the field and toggle PNG/JPEG; check both image and CSV names. Simulate a null Blob or throwing encoder, confirm a visible save error, and retry.
+4. Type a dotted filename such as lecture.2026.12 or review.v2. Blur the field and toggle PNG/JPEG; check both image and CSV names. Simulate a null Blob or throwing encoder, confirm a visible save error, and retry. Force CSV Blob, URL or download-trigger failures. Verify a localized error, URL cleanup and successful retry without regeneration.
+5. Open **Full sheet** at a fitted scale below 100%. Double-tap to reach 100% and double-tap again to fit. Each gesture must toggle only once. Tap once, close and reopen, then tap once: there should be no zoom change. Check mouse double-click, pinch and pan as well.
+6. Generate from a damaged video, switch languages, and confirm the app's error prefix changes but the decoder details and previous successful result are retained.
 
 ## Ultra resolution checks
 

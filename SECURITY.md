@@ -12,7 +12,7 @@ The repository build downloads the pinned FFmpeg WASM Builder GitHub Release pac
 
 ## Large files
 
-WORKERFS avoids an up-front full input copy, but the output is currently written in Emscripten memory. A large selected range can therefore still exhaust browser memory. This is a resource limit rather than a network/privacy issue.
+WORKERFS avoids an up-front full input copy, but the output is currently written in Emscripten memory. The retained RGB sheet, Canvas surfaces and encoding buffers also use memory. Many frames or high output resolutions can therefore still exhaust browser memory. This is a resource limit rather than a network/privacy issue.
 
 ## Reporting
 

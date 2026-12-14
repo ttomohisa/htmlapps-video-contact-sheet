@@ -129,3 +129,62 @@ test('narrow result actions give Save its own full row without shrinking format 
     assert.equal(f.nodes.find(n => n.dataset.i18n === 'saveImage').textContent, language === 'ja' ? '画像を保存' : 'Save image');
   }
 });
+
+for (const stage of ['Blob', 'object URL', 'download click']) test('CSV download recovers after a failed ' + stage, async () => {
+  const f = fixture();
+  await f.result();
+  const { Blob, URL, document } = f.context;
+  const create = document.createElement, objectUrl = URL.createObjectURL;
+  const fail = () => { throw new Error('simulated download failure'); };
+  if (stage === 'Blob') f.context.Blob = class { constructor() { fail(); } };
+  if (stage === 'object URL') URL.createObjectURL = fail;
+  if (stage === 'download click') document.createElement = tag => {
+    const node = create(tag);
+    if (tag === 'a') node.click = fail;
+    return node;
+  };
+  await f.get('saveTimestampsBtn').click();
+  const error = f.get('csvDownloadError');
+  assert.equal(error.classList.contains('hidden'), false);
+  assert.equal(error.getAttribute('role'), 'alert');
+  assert.match(error.textContent, /Could not save/);
+  assert.ok(f.get('timestampExportError').classList.contains('hidden'));
+  assert.equal(f.downloads.length, 0);
+  await f.get('langBtn').click();
+  assert.match(error.textContent, /CSV.*保存できません/);
+  f.timers.filter(t => t.delay === 1500).forEach(t => t.fn());
+  assert.equal(f.revoked.length, stage === 'download click' ? 1 : 0);
+  assert.deepEqual(f.revoked, [...f.urls.keys()]);
+  f.context.Blob = Blob; URL.createObjectURL = objectUrl; document.createElement = create;
+  await f.get('saveTimestampsBtn').click();
+  assert.ok(error.classList.contains('hidden'));
+  assert.equal(f.downloads.length, 1);
+  assert.equal((await csvRows(f)).length, 13);
+  assert.equal(f.runs.length, 1);
+  URL.createObjectURL = fail;
+  await f.get('saveTimestampsBtn').click();
+  assert.equal(error.classList.contains('hidden'), false);
+  URL.createObjectURL = objectUrl;
+  await f.result();
+  assert.ok(error.classList.contains('hidden'));
+});
+
+test('old image save errors do not override a newer successful download', async () => {
+  const f = fixture(); await f.result();
+  await f.get('saveBtn').click(); await f.format('jpeg'); await f.get('saveBtn').click();
+  f.complete(1); f.complete(0, true);
+  assert.equal(f.downloads.length, 1);
+  assert.match(f.downloads[0].filename, /\.jpg$/);
+  assert.ok(f.get('imageExportError').classList.contains('hidden'));
+});
+
+test('extension-only or trailing-dot names do not become empty or double extensions', async () => {
+  const f = fixture(); await f.result();
+  for (const [input, expected] of [['.png', 'contact-sheet.png'], ['.JPEG', 'contact-sheet.png'], ['実績.png.', '実績.png'], ['review.v2. ', 'review.v2.png']]) {
+    f.get('outputFilename').value = input;
+    await f.get('outputFilename').emit('blur');
+    assert.equal(f.get('outputFilename').value, expected);
+    await f.get('saveBtn').click(); f.complete(f.encodes.length - 1);
+    assert.equal(f.downloads.at(-1).filename, expected);
+  }
+});
