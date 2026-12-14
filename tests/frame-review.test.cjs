@@ -230,3 +230,35 @@ test('short touch landscape uses the same four page tabs and navigation as portr
   assert.equal(f.get('mobileResult').getAttribute('aria-current'), 'page');
   assert.equal(f.nodes.filter(n => n.dataset.mobileKey).length, 4);
 });
+
+test('full-sheet zoom paints before encoding and cancels pending frames on close or replacement', async () => {
+  const f = fixture(); await f.result();
+  let id = 0;
+  const frames = new Map();
+  f.context.requestAnimationFrame = fn => { frames.set(++id, fn); return id; };
+  f.context.cancelAnimationFrame = key => frames.delete(key);
+  const paint = () => {
+    const pending = [...frames.values()]; frames.clear();
+    for (const fn of pending) fn();
+  };
+  for (const replacement of [false, true]) {
+    const pending = f.get('canvasShell').click();
+    assert.equal(hidden(f.get('zoomViewer')), false);
+    assert.equal(f.encodes.length, 0);
+    paint();
+    assert.equal(f.encodes.length, 0);
+    if (replacement) await f.result();
+    else await f.get('zoomClose').click();
+    await pending;
+    assert.equal(frames.size, 0);
+    assert.equal(f.urls.size, 0);
+  }
+  const next = f.get('canvasShell').click();
+  paint(); paint();
+  assert.equal(f.encodes.length, 1);
+  f.complete(); await Promise.resolve();
+  f.get('zoomImage').onload(); await next; paint();
+  assert.equal(hidden(f.get('zoomImage')), false);
+  await f.get('zoomClose').click();
+  assert.equal(f.revoked.length, 1);
+});

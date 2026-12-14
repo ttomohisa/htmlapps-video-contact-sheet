@@ -5,6 +5,7 @@
 - Add a three-column inspection view with individual frame enlargement, timestamp copying and native playback from the sampled time. Saved images and CSV keep their original layout.
 - Keep the selected phone tab in landscape, enlarge navigation targets and move the zoom hint off the image. Remove decorative gradients and redundant panel and summary borders.
 - Identify retained results after input changes. Keep review and playback tied to the original video, replace inactive regeneration with a picker action, and clear obsolete progress and errors.
+- Let the full-sheet viewer paint before encoding its preview to avoid delayed zoom on touch devices.
 - Preserve dotted output names and report image encoding or download-trigger failures beside the save controls.
 
 ## 1.0.7 - 2026-12-03

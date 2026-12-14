@@ -1411,7 +1411,22 @@ function fitZoom(){if(els.zoomViewer.classList.contains('hidden')||!els.canvas.w
 function setZoomAt(nextScale,clientX,clientY){const rect=els.zoomViewport.getBoundingClientRect(),bounds=zoomBounds(),scale=Math.max(bounds.min,Math.min(bounds.max,nextScale)),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;const imageX=(clientX-(cx+zoomState.panX))/zoomState.scale,imageY=(clientY-(cy+zoomState.panY))/zoomState.scale;zoomState.panX=clientX-cx-imageX*scale;zoomState.panY=clientY-cy-imageY*scale;zoomState.scale=scale;renderZoom()}
 function setZoom100(){zoomState.scale=1;zoomState.panX=0;zoomState.panY=0;renderZoom()}
 function toggleZoom100(clientX,clientY){const target=Math.abs(zoomState.scale-1)<.04?zoomState.fitScale:1;setZoomAt(target,clientX,clientY)}
-function canvasBlob(canvas){return new Promise(resolve=>canvas.toBlob(resolve,'image/png'))}
+function zoomPreviewBlob(canvas,ownsPreview){
+  // Let the modal paint before starting PNG encoding. Starting both in the
+  // tap handler can delay the browser's asynchronous encoder by seconds.
+  return new Promise((resolve,reject)=>{
+    let frame;
+    const cancel=()=>{cancelAnimationFrame(frame);zoomState.cancelLoad=null;resolve(null)};
+    zoomState.cancelLoad=cancel;
+    frame=requestAnimationFrame(()=>{
+      frame=requestAnimationFrame(()=>{
+        if(zoomState.cancelLoad===cancel)zoomState.cancelLoad=null;
+        if(!ownsPreview()){resolve(null);return}
+        try{canvas.toBlob(resolve,'image/png')}catch(error){reject(error)}
+      });
+    });
+  });
+}
 async function openZoom(){
   if(!state.generated||!els.canvas.width)return;
   zoomState.cancelLoad?.();
@@ -1420,7 +1435,7 @@ async function openZoom(){
   const ownsPreview=()=>zoomState.request===request&&els.canvas===canvas&&state.lastGenerationSignature===signature&&!els.zoomViewer.classList.contains('hidden');
   openOverlay(els.zoomViewer,els.zoomClose);document.body.classList.add('zoom-open');els.zoomLoading.textContent=t('zoomPreparing');els.zoomLoading.classList.remove('hidden');els.zoomImage.classList.add('hidden');revokeZoomUrl();
   try{
-    const blob=await canvasBlob(canvas);if(!ownsPreview())return;
+    const blob=await zoomPreviewBlob(canvas,ownsPreview);if(!ownsPreview())return;
     if(!blob)throw new Error('Preview image could not be created.');
     // Only the current request may create or own the active URL. Close/reopen revokes it.
     zoomState.url=URL.createObjectURL(blob);

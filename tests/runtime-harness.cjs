@@ -65,7 +65,7 @@ function fixture({ language = 'en', mobile = false, appVersion } = {}) {
   let nextResult;
   const context = { document, navigator: { language }, Blob, console, Uint8ClampedArray, performance, AbortController, DOMException,
     URL: { createObjectURL(blob) { const url = `blob:synthetic-${urls.size + 1}`; urls.set(url, blob); return url; }, revokeObjectURL(url) { revoked.push(url); } },
-    setTimeout(fn, delay) { timers.push({ fn, delay }); if (delay === 0) queueMicrotask(fn); return timers.length; }, clearTimeout() {}, requestAnimationFrame() {},
+    setTimeout(fn, delay) { timers.push({ fn, delay }); if (delay === 0) queueMicrotask(fn); return timers.length; }, clearTimeout() {}, requestAnimationFrame(fn) { fn(); return 1; }, cancelAnimationFrame() {},
     matchMedia: q => ({ matches: q.includes('max-width') ? mobile : q.includes('min-width') ? !mobile : false }), addEventListener() {}, scrollTo() {},
     BrowserFFmpeg: { async extractContactSheet(runner, opts) {
       extractions.push(opts);
