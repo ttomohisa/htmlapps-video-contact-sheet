@@ -218,7 +218,58 @@ body[data-mobile-page="result"] .main>#sourcePanel,body[data-mobile-page="result
   .frame-media-status{max-width:45%}
   .frame-viewer{padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
 }
-</style>
+
+    /* Browser Kitty header controls. Keep the touch targets on both layouts. */
+    [data-bk-actions] {
+      --bk-control-color: #666963;
+      --bk-control-hover: #20211f;
+      justify-content: flex-end;
+      align-items: center;
+      column-gap: 16px;
+    }
+    [data-bk-actions] > button[data-bk-action] {
+      box-sizing: border-box;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--bk-control-color);
+      font: 750 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: normal;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [data-bk-actions] > [data-bk-action="help"] svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+    [data-bk-actions] > button[data-bk-action]:hover {
+      color: var(--bk-control-hover);
+      background: transparent;
+      box-shadow: none;
+    }
+    [data-bk-actions] > button[data-bk-action]:active { transform: none; opacity: .65; }
+    [data-bk-actions] > button[data-bk-action]:focus:not(:focus-visible) { outline: none; }
+    [data-bk-actions] > button[data-bk-action]:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+    @media (max-width: 680px), (pointer: coarse) {
+      [data-bk-actions] { column-gap: 8px; }
+    }
+  </style>
 </head>
 <body class="has-mobile-bottom-bar" data-mobile-page="video" data-current-step="source">
 <header class="header"><div class="header-in"><div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="2.3125 2.46875 59.375 59.125" width="48" height="48" preserveAspectRatio="none">
@@ -235,7 +286,7 @@ body[data-mobile-page="result"] .main>#sourcePanel,body[data-mobile-page="result
 <use href="#h" transform="translate(18.1)"/><path d="M29.55 14.55v4.82l4.4-2.41z" fill="#fcfcfc"/>
 <use href="#p" x="12.1" y="32.05"/><use href="#p" x="25.88" y="32.05"/><use href="#p" x="39.67" y="32.05"/>
 <use href="#p" x="12.1" y="42.64"/><use href="#p" x="25.88" y="42.64"/><use href="#p" x="39.67" y="42.64"/>
-</g></svg></div><div><h1>Video Contact Sheet</h1></div></div><div class="head-actions"><button class="bare" id="langBtn" type="button" aria-label="英語に切り替え" title="英語に切り替え">EN</button><button class="help" id="helpBtn" type="button" aria-label="使い方と注意事項" title="使い方と注意事項"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.4 2.4 0 1 1 3.7 2c-1 .7-1.5 1.1-1.5 2.3M12 17h.01" stroke-linecap="round"/></svg></button></div></div></header>
+</g></svg></div><div><h1>Video Contact Sheet</h1></div></div><div class="head-actions" data-bk-actions><button class="bare" id="langBtn" type="button" aria-label="英語に切り替え" title="英語に切り替え" data-bk-action="language">EN</button><button class="help" id="helpBtn" type="button" aria-label="使い方と注意事項" title="使い方と注意事項" data-bk-action="help" aria-haspopup="dialog" aria-controls="helpDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg></button></div></div></header>
 <main class="main">
 <div class="app-description"><p data-i18n="sourceDescription">動画からコマを抜き出して、1枚の画像にまとめます。</p><div class="local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg><span data-i18n="local">完全ローカル処理</span></div></div>
 <section class="panel" id="sourcePanel"><div class="panel-head"><h2 data-i18n="chooseVideo">動画を選ぶ</h2></div><div class="drop" id="drop"><div><div class="drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5Z"/><path d="m9.5 9 5 3-5 3V9Z" fill="currentColor" stroke="none"/></svg></div><strong data-i18n="dropTitle">動画をここにドロップ</strong><button type="button" class="select-btn" id="selectBtn" data-i18n="selectFile">動画を選択</button><button class="file-fallback-button" id="fileFallbackButton" type="button" data-i18n="fileFallback">ファイルから選択</button></div></div><input id="file" type="file" accept="video/*,.mkv,.webm,.avi,.ts,.mts,.m2ts,.mov,.mp4,.m4v"><input id="fileFallbackInput" type="file" hidden>
@@ -340,7 +391,7 @@ body[data-mobile-page="result"] .main>#sourcePanel,body[data-mobile-page="result
     <button id="zoom100" type="button" class="zoom-control zoom-scale" aria-label="100%で表示" disabled>—</button>
   </div>
 </div>
-<div id="helpDialog" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="dialog" id="helpContent" tabindex="0"><div class="dialog-head"><h2 id="helpTitle" data-i18n="helpTitle">使い方と注意事項</h2><button id="helpClose" type="button" class="dialog-close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><h3 data-i18n="howTitle">使い方</h3><ol><li data-i18n="how1">動画を選択またはドロップします。</li><li data-i18n="how2">12枚・24枚・48枚から確認したい細かさを選びます。</li><li data-i18n="how3">「コンタクトシートを生成」を押します。</li><li data-i18n="howReview">「画像全体」で仕上がりを確認します。「コマ一覧」でコマを選ぶと、拡大して時刻をコピーできます。対応する動画はその時刻から再生できます。表示を切り替えても保存内容は変わりません。</li><li data-i18n="how4">「画像を保存」でPNGまたはJPEGを保存します。時刻一覧はCSVで保存できます。</li></ol><h3 data-i18n="privacyTitle">プライバシー</h3><p data-i18n="privacyText">動画はブラウザー内だけで処理されます。ネットワーク通信はCSPで禁止しており、動画がサーバーへアップロードされることはありません。</p><h3 data-i18n="supportTitle">対応形式</h3><p data-i18n="supportText">MP4/MOV、MKV/WebM、AVI、MPEG-TS などに対応します。H.264、HEVC/H.265、VP8/VP9、AV1、MPEG-4、MJPEG、ProRes などの動画をブラウザー内でローカル処理します。</p><h3 data-i18n="notesTitle">注意事項</h3><ul><li data-i18n="note1">48枚は12枚より処理時間とメモリ使用量が増えます。</li><li data-i18n="note2">動画によってはキーフレーム位置の影響で、指定時刻の直近フレームが使われます。</li><li data-i18n="note3">DRMで保護された動画や、このアプリが対応していない動画形式は処理できません。</li><li data-i18n="note4">HDR動画はContact Sheet用のRGB画像へ変換されるため、元動画と色の見え方が異なる場合があります。</li></ul>
+<div id="helpDialog" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle" data-bk-panel="help"><div class="dialog" id="helpContent" tabindex="0"><div class="dialog-head"><h2 id="helpTitle" data-i18n="helpTitle">使い方と注意事項</h2><button id="helpClose" type="button" class="dialog-close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><h3 data-i18n="howTitle">使い方</h3><ol><li data-i18n="how1">動画を選択またはドロップします。</li><li data-i18n="how2">12枚・24枚・48枚から確認したい細かさを選びます。</li><li data-i18n="how3">「コンタクトシートを生成」を押します。</li><li data-i18n="howReview">「画像全体」で仕上がりを確認します。「コマ一覧」でコマを選ぶと、拡大して時刻をコピーできます。対応する動画はその時刻から再生できます。表示を切り替えても保存内容は変わりません。</li><li data-i18n="how4">「画像を保存」でPNGまたはJPEGを保存します。時刻一覧はCSVで保存できます。</li></ol><h3 data-i18n="privacyTitle">プライバシー</h3><p data-i18n="privacyText">動画はブラウザー内だけで処理されます。ネットワーク通信はCSPで禁止しており、動画がサーバーへアップロードされることはありません。</p><h3 data-i18n="supportTitle">対応形式</h3><p data-i18n="supportText">MP4/MOV、MKV/WebM、AVI、MPEG-TS などに対応します。H.264、HEVC/H.265、VP8/VP9、AV1、MPEG-4、MJPEG、ProRes などの動画をブラウザー内でローカル処理します。</p><h3 data-i18n="notesTitle">注意事項</h3><ul><li data-i18n="note1">48枚は12枚より処理時間とメモリ使用量が増えます。</li><li data-i18n="note2">動画によってはキーフレーム位置の影響で、指定時刻の直近フレームが使われます。</li><li data-i18n="note3">DRMで保護された動画や、このアプリが対応していない動画形式は処理できません。</li><li data-i18n="note4">HDR動画はContact Sheet用のRGB画像へ変換されるため、元動画と色の見え方が異なる場合があります。</li></ul>
 <details class="build-details">
           <summary>
             <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
