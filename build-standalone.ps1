@@ -318,6 +318,7 @@ $manifest = [ordered]@{
 
 Write-Step "Generating standalone HTML"
 $template = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]::UTF8)
+$template = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $template -Timestamp $manifest.generatedAtUtc
 if (-not $ffmpegNotices -or -not $ffmpegSourceUrl) { throw "FFmpeg license notices and corresponding source URL are required." }
 $assetBundleJson = ConvertTo-SafeJson $assetBundle 50
 $ffmpegNoticesHtml = [Net.WebUtility]::HtmlEncode($ffmpegNotices)

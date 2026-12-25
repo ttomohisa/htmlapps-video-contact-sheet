@@ -26,7 +26,15 @@ function fixture({ language = 'en', mobile = false, appVersion } = {}) {
       contains(other) { for (let n = other; n; n = n.parentElement) if (n === this) return true; return false; },
       closest(selector) { for (let n = this; n; n = n.parentElement) if (matches(n, selector)) return n; return null; },
       querySelectorAll(selector) { return nodes.filter(n => n !== this && this.contains(n) && matches(n, selector)); },
-      getClientRects() { return this.closest('.hidden') ? [] : [this.getBoundingClientRect()]; },
+      getClientRects() {
+        if (this.closest('.hidden,[hidden]')) return [];
+        for (let parent = this.parentElement; parent; parent = parent.parentElement) {
+          if (parent.tagName !== 'DETAILS' || parent.open || 'open' in parent.attrs) continue;
+          const summary = parent.children.find(child => child.tagName === 'SUMMARY');
+          if (!summary?.contains(this)) return [];
+        }
+        return [this.getBoundingClientRect()];
+      },
       focus() { if (!this.disabled && !this.closest('[inert],.hidden')) document.activeElement = this; }
     };
     for (const [key, value] of Object.entries(attrs)) if (key.startsWith('data-')) node.dataset[key.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = value;
@@ -76,7 +84,7 @@ function fixture({ language = 'en', mobile = false, appVersion } = {}) {
   };
   context.window = context;
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
-  let script = scripts.at(-1)[1];
+  let script = scripts.filter(m => !m[0].startsWith('<script data-bk-info-actions')).at(-1)[1];
   // Expose the real application closure only inside this test VM; product has no test hooks.
   script = script.replace(/\}\)\(\);\s*$/, 'globalThis.api={state,save,generate,resetResult,updateActions,formatTime,ppmToCanvas,applyLang};\n})();');
   vm.createContext(context);

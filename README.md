@@ -194,3 +194,7 @@ When a change with a new version in `app.config.json` lands on `main`, GitHub Ac
 The selected video is processed locally in the browser. The desktop “Fully local processing” badge is hidden in the phone layout. Processing stays the same, and **How to use & notes → Privacy** remains available. The app's CSP blocks runtime network access.
 
 The application source is released under the [MIT License](LICENSE). The standalone HTML bundles an FFmpeg core under LGPL-2.1-or-later. Open **How to use & notes → About this app** for the licenses, third-party notices, and corresponding source. See [Third-party notices](THIRD_PARTY_NOTICES.md) and [Rebuilding the bundled FFmpeg](docs/FFMPEG-REBUILD.md).
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.

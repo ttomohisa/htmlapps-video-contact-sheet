@@ -31,7 +31,13 @@ if ($content -notmatch '"compression":"gzip"') { $errors.Add("FFmpeg assets are 
 if ($content -notmatch 'videoContactSheetArgs') { $errors.Add("Video Contact Sheet runtime helper was not found.") }
 if ($content -notmatch 'decodePpmOutput') { $errors.Add("PPM output decoder was not found.") }
 $runtimeContent = $content -replace '(?s)<pre class="license-text" id="ffmpegNoticeText">.*?</pre>', ''
-if ($runtimeContent -match '@ffmpeg/core|ffmpeg-core\.js|libx264|libx265') { $errors.Add("Unexpected legacy/transcoding FFmpeg references remain in the standalone output.") }
+# The upstream licensing guide lists optional codecs that are not compiled here.
+# Exclude only its exact, HTML-escaped text. Continue checking every other occurrence.
+$guidePath = Join-Path (Split-Path -Parent $PSScriptRoot) 'licenses/bundled/ffmpeg-video-contact-sheet-FFmpeg-LICENSE.md'
+$guide = [IO.File]::ReadAllText($guidePath, [Text.Encoding]::UTF8).Trim().Replace("`r`n", "`n")
+$guideBlock = '<pre>' + [Net.WebUtility]::HtmlEncode($guide) + '</pre>'
+if (!$content.Contains($guideBlock)) { $errors.Add("Missing FFmpeg license guide.") }
+if ($runtimeContent.Replace($guideBlock, '') -match '@ffmpeg/core|ffmpeg-core\.js|libx264|libx265') { $errors.Add("Unexpected legacy/transcoding FFmpeg references remain in the standalone output.") }
 if ($content -match 'state\.file\.arrayBuffer\s*\(') { $errors.Add("The full input file must not be copied with file.arrayBuffer(); use WORKERFS.") }
 
 if ($content -notmatch 'GNU LESSER GENERAL PUBLIC LICENSE' -or $content -notmatch 'LICENSES/Emscripten-musl-COPYRIGHT') {

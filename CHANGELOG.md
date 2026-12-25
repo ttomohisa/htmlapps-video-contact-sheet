@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Embed the license texts and notices from the pinned FFmpeg distribution alongside the existing source information.
+
 ## 1.1.0 - 2026-12-14
 
 - Add Full sheet and Frame gallery views with individual frame enlargement, timestamp copying and native playback from the sampled time. Saved images and CSV keep their original layout.
