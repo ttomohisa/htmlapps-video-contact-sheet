@@ -15,6 +15,39 @@ async function selectResolution(f, resolution) {
   await select.emit('change');
 }
 
+for (const source of ['file', 'fileFallbackInput', 'drop']) test(`${source} rejects an empty video before preview or generation and accepts a replacement`, async () => {
+  const f = fixture({ language: 'ja' });
+  const input = f.get(source), error = f.get('fileError');
+  async function select(file) {
+    if (source === 'drop') return input.emit('drop', { dataTransfer: { files: [file] } });
+    input.files = [file];
+    input.value = file.name;
+    await input.emit('change');
+    if (!file.size) assert.equal(input.value, '', 'allow the same file to be picked again');
+  }
+
+  const empty = { name: 'empty.mp4', type: 'video/mp4', size: 0 };
+  await select(empty);
+  assert.equal(error.getAttribute('role'), 'alert');
+  assert.equal(error.classList.contains('hidden'), false);
+  assert.equal(error.textContent, '空の動画は読み込めません。別の動画を選択してください。');
+  await f.get('langBtn').click();
+  assert.equal(error.textContent, 'This video file is empty. Choose another video.');
+  assert.equal(f.api.state.file, null);
+  assert.ok(f.get('fileCard').classList.contains('hidden'));
+  assert.ok(f.get('generateBtn').disabled);
+  assert.equal(f.urls.size, 0, 'no preview URL');
+  assert.equal(f.extractions.length, 0);
+
+  const replacement = { ...empty, name: 'replacement.mp4', size: 1 };
+  await select(replacement);
+  assert.ok(error.classList.contains('hidden'));
+  assert.equal(f.api.state.file, replacement);
+  assert.equal(f.get('generateBtn').disabled, false);
+  assert.ok([...f.urls.values()].includes(replacement), 'preview starts for the replacement');
+  assert.equal(f.extractions.length, 0, 'generation still requires explicit action');
+});
+
 test('failed regeneration retains the source-owned image, CSV, name, and visible result', async () => {
   const f = fixture(); await f.result(); const bytes = f.get('canvas').bytes(), ppm = f.api.state.ppm, meta = f.api.state.meta;
   f.get('outputFilename').value = 'edited.png'; f.api.state.file = { name: 'pending.mp4', size: 10, lastModified: 1 }; f.api.state.count = 48;

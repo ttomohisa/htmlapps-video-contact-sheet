@@ -7,7 +7,7 @@ Create a single local image that summarizes a video by sampling evenly across it
 ## Header and Help acceptance
 
 - In Japanese, the language button displays `EN` and its accessible name and tooltip are `英語に切り替え`; in English, it displays `JA` with `Switch to Japanese`.
-- Help open/close accessible names and tooltips follow the current language, including after repeated language switches while Help is open.
+- While Help is open, keep a language button in its sticky heading and hide the inactive header language button. Repeated pointer and keyboard switches must keep Help open and update the button labels, accessible names, tooltips and Help content.
 - The version derives from `app.config.json` and appears in Help on all screen sizes and in the desktop footer.
 - Help remains dismissible with its close button, the backdrop, and Escape. Keep the Privacy explanation available in Help on all screen sizes.
 - Language switches preserve the current progress phase and percentage, and show the ready-result subtitle while a result exists, including when settings have pending changes. They never restart generation, clear results, change output filenames/metadata, or hide generation errors. Translate application error messages and prefixes; preserve raw decoder diagnostics verbatim.
@@ -106,7 +106,7 @@ Keep the existing sticky/scrolling overlay shells. A shared lifecycle makes the 
 
 ## Offline application information
 
-- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. Hide the informational footer at 820 CSS pixels or less and whenever the fixed phone tabs are visible, preserving controls and operational notices.
 - Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
 - Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.

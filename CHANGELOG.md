@@ -1,11 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Switch between Japanese and English from the Help dialog without closing it.
+- Hide the desktop footer when the phone tabs are visible in landscape. Size the page to the available space so short content does not cause extra scrolling.
+
 ## 1.1.1 - 2026-12-26
 
 - Explain how to replace an empty video before preview or contact-sheet generation starts.
-
-## Unreleased
-
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
 - Embed the license texts and notices from the pinned FFmpeg distribution alongside the existing source information.

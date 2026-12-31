@@ -50,7 +50,7 @@ async function checkAbout(page, dialog, language) {
     node.closest('header,[role="banner"],.app-header,.mobile-header')?.innerText || '');
   assert.ok(!header.includes(version), 'Keep the release version outside the header');
   assert.match(await info.innerText(), /\d{4}-\d\d-\d\d \d\d:\d\d UTC/);
-  const desktop = page.viewportSize().width > 820;
+  const desktop = page.viewportSize().width > 820 && await page.locator('#appMobileBottomBar').isHidden();
   assert.equal(await footer.isVisible(), desktop, 'Unexpected footer breakpoint');
   if (desktop) {
     assert.ok((await footer.innerText()).includes('v' + version), 'Footer and Help disagree');
@@ -105,6 +105,24 @@ async function checkHeader(page, lang, language, help, dialog) {
     'Expected language and Help side by side in that order');
 }
 
+async function checkHelpLanguage(page, dialog, lang) {
+  const toggle = dialog.locator('[data-bk-action="language"]');
+  const close = dialog.locator('#helpClose');
+  assert.equal(await page.locator('[data-bk-action="language"]:visible').count(), 1, 'Expected only the Help switch');
+  assert.ok(await close.evaluate(el => el === document.activeElement), 'Expected initial focus on Close');
+  await page.keyboard.press('Shift+Tab');
+  assert.ok(await toggle.evaluate(el => el === document.activeElement), 'Cannot reach language switch in Help');
+  await page.keyboard.press('Enter');
+  const other = lang === 'ja' ? 'en' : 'ja';
+  assert.equal(await page.locator('html').getAttribute('lang'), other);
+  assert.equal(await close.getAttribute('aria-label'), other === 'ja' ? '閉じる' : 'Close');
+  assert.equal(await toggle.innerText(), lang.toUpperCase());
+  // Use a real pointer click so the test catches an inert or covered button.
+  await toggle.click();
+  assert.ok(await dialog.isVisible(), 'Switching language dismissed Help');
+  assert.equal(await page.locator('html').getAttribute('lang'), lang);
+}
+
 async function checkControls(page) {
   const language = page.locator('#langBtn:visible');
   const help = page.locator('#helpBtn:visible');
@@ -124,6 +142,7 @@ async function checkControls(page) {
     if (lang === initial) await help.click();
     else await help.press('Enter');
     await dialog.waitFor({state:'visible'});
+    await checkHelpLanguage(page, dialog, lang);
     await checkAbout(page, dialog, lang);
     assert.ok((await dialog.innerText()).trim(), 'Empty help in ' + lang);
     assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1),
@@ -134,6 +153,13 @@ async function checkControls(page) {
     await language.click();
   }
   await page.locator('html[lang|="' + initial + '"]').waitFor({state:'attached'});
+}
+
+async function checkPhoneLayout(page) {
+  assert.equal(await page.locator('#appMobileBottomBar [data-mobile-key]:visible').count(), 4, 'Expected four mobile tabs');
+  assert.ok(await page.locator('[data-bk-footer]').isHidden(), 'Footer visible with mobile tabs');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight === document.documentElement.clientHeight),
+    'Unexpected vertical scrolling on the empty Video page');
 }
 
 async function checkViewport(browser, url, digest, width, height) {
@@ -180,6 +206,12 @@ async function checkViewport(browser, url, digest, width, height) {
     assert.ok(response && response.url() === url && !response.request().redirectedFrom(), 'Unexpected navigation');
     assert.ok(verified, 'The published document was not verified');
     await checkControls(page);
+    if (width === 390 && height === 844) {
+      await checkPhoneLayout(page);
+      await page.setViewportSize({width:height, height:width});
+      await checkPhoneLayout(page);
+      await checkControls(page);
+    }
     assert.deepEqual(problems, [], 'Browser errors or additional requests');
     console.log('PASS', label, 'HTML, ja/en, help, layout, network');
   } catch (error) {

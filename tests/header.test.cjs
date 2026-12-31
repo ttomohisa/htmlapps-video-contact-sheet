@@ -11,8 +11,8 @@ const localized = {
 function assertHeader(f, lang) {
   const expected = localized[lang];
   assert.equal(f.context.document.documentElement.lang, lang);
-  assert.equal(f.get('langBtn').textContent, expected.language);
-  for (const [id, label] of [['langBtn', expected.target], ['helpBtn', expected.help], ['helpClose', expected.close]]) {
+  for (const id of ['langBtn', 'helpLangBtn']) assert.equal(f.get(id).textContent, expected.language);
+  for (const [id, label] of [['langBtn', expected.target], ['helpLangBtn', expected.target], ['helpBtn', expected.help], ['helpClose', expected.close]]) {
     const button = f.get(id);
     assert.equal(button.tagName, 'BUTTON');
     assert.equal(button.getAttribute('type'), 'button');
@@ -49,9 +49,17 @@ for (const language of ['ja', 'en']) test(`Help retains button, backdrop and Esc
   assert.equal(dialog.classList.contains('hidden'), true);
   await f.get('helpBtn').click();
   assert.equal(dialog.classList.contains('hidden'), false);
-  await f.get('langBtn').click();
-  assertHeader(f, language === 'ja' ? 'en' : 'ja');
-  assert.equal(dialog.classList.contains('hidden'), false);
+  const toggle = f.get('helpLangBtn');
+  assert.ok(dialog.contains(toggle));
+  assert.ok(f.get('langBtn').closest('[inert]'));
+  toggle.focus();
+  for (const next of [language === 'ja' ? 'en' : 'ja', language]) {
+    await toggle.click();
+    assertHeader(f, next);
+    assert.equal(f.get('helpTitle').textContent, localized[next].help);
+    assert.equal(f.context.document.activeElement, toggle);
+    assert.equal(dialog.classList.contains('hidden'), false);
+  }
   await f.get('helpClose').click();
   assert.equal(dialog.classList.contains('hidden'), true);
   await f.get('helpBtn').click();
