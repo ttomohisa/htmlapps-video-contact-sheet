@@ -12,6 +12,15 @@ The generated HTML must contain a CSP with `connect-src 'none'` and no external 
 
 For a browser check, DevTools → Network should show no network requests from the app itself. Blob URLs used for the preview and Worker are local browser objects, not uploads.
 
+## Help, phone layout and empty videos
+
+Repeat on both HTML variants with the network disconnected.
+
+1. Open Help with the keyboard. From Close, press Shift+Tab and Enter to switch languages. Click the language button in Help to switch back. Confirm the title, body, button names and tooltips change each time, Help stays open and the background remains inert. Press Escape and verify focus returns to Help.
+2. In **About this app**, try **Copy version info** with clipboard access allowed and denied. Switch languages after each attempt. The feedback and manual copy field label should follow the language. Keep the version text and expanded sections intact.
+3. On the empty Video page, rotate a touch viewport from 390 × 844 to 844 × 390. Verify the page fits without vertical scrolling, the four tabs stay fixed and the footer stays hidden. At 844 × 390 with a mouse, verify the desktop footer is present and the tabs are hidden. Check that longer content still scrolls above the tabs.
+4. Choose a zero-byte `empty.mp4`. Check that the app asks for another video, the picker stays available, no preview or Worker starts and Generate stays unavailable. Switch languages and verify the alert changes. Select the same empty file again, then choose a valid video. The alert should clear and generation should work. Repeat with drag and drop and the phone's **Choose from files** button where available.
+
 ## Review and recovery checks
 
 Repeat on both HTML variants in Japanese and English. In a touch viewport, rotate from 360 × 780 to 780 × 360 on each tab. Verify four fixed tabs, one visible page, and the same selection. The local-processing badge and shield must be hidden in both orientations and at 320, 390 and 600 CSS px with a mouse. Check that a short desktop with a mouse still uses the desktop layout and shows the badge. Help → Privacy remains available on all layouts.

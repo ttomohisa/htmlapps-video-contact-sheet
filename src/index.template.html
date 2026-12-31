@@ -42,7 +42,7 @@ html:has(body.modal-open),body.modal-open{overflow:hidden}
 .zoom-footer p{margin:0;overflow-wrap:anywhere}
 .zoom-scale:disabled{opacity:.55}.zoom-viewer.hidden{display:none!important}body.zoom-open{overflow:hidden}
 .app-mobile-bottom-bar{display:none}
-@media (max-width:600px), (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:600px){body.has-mobile-bottom-bar{padding-bottom:calc(var(--app-mobile-bottom-bar-height) + env(safe-area-inset-bottom))}.app-mobile-bottom-bar{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(var(--app-mobile-bottom-items,4),minmax(0,1fr));gap:4px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid color-mix(in srgb,var(--app-mobile-bottom-line) 82%,transparent);background:rgba(255,255,255,.94);box-shadow:0 -8px 24px rgba(20,22,20,.06);backdrop-filter:blur(18px) saturate(1.35)}.app-mobile-bottom-item{position:relative;min-width:0;min-height:54px;padding:5px 4px;border:0;border-radius:12px;background:transparent;color:var(--app-mobile-bottom-muted);display:grid;place-items:center;align-content:center;gap:3px;font:inherit;font-size:10px;font-weight:750;line-height:1.15;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.app-mobile-bottom-item svg{width:21px;height:21px}.app-mobile-bottom-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.app-mobile-bottom-item:hover,.app-mobile-bottom-item:focus-visible,.app-mobile-bottom-item.is-active,.app-mobile-bottom-item[aria-current="page"]{color:var(--app-mobile-bottom-accent);background:var(--app-mobile-bottom-accent-soft)}.app-mobile-bottom-item.primary:not(:disabled){color:var(--app-mobile-bottom-accent);background:var(--app-mobile-bottom-accent-soft)}.app-mobile-bottom-item:disabled{opacity:.36;cursor:default;background:transparent}}
+@media (max-width:600px), (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:600px){.app-mobile-bottom-bar{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(var(--app-mobile-bottom-items,4),minmax(0,1fr));gap:4px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid color-mix(in srgb,var(--app-mobile-bottom-line) 82%,transparent);background:rgba(255,255,255,.94);box-shadow:0 -8px 24px rgba(20,22,20,.06);backdrop-filter:blur(18px) saturate(1.35)}.app-mobile-bottom-item{position:relative;min-width:0;min-height:54px;padding:5px 4px;border:0;border-radius:12px;background:transparent;color:var(--app-mobile-bottom-muted);display:grid;place-items:center;align-content:center;gap:3px;font:inherit;font-size:10px;font-weight:750;line-height:1.15;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.app-mobile-bottom-item svg{width:21px;height:21px}.app-mobile-bottom-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.app-mobile-bottom-item:hover,.app-mobile-bottom-item:focus-visible,.app-mobile-bottom-item.is-active,.app-mobile-bottom-item[aria-current="page"]{color:var(--app-mobile-bottom-accent);background:var(--app-mobile-bottom-accent-soft)}.app-mobile-bottom-item.primary:not(:disabled){color:var(--app-mobile-bottom-accent);background:var(--app-mobile-bottom-accent-soft)}.app-mobile-bottom-item:disabled{opacity:.36;cursor:default;background:transparent}}
 @media(prefers-reduced-motion:reduce){.app-mobile-bottom-item{scroll-behavior:auto}}
 @media(min-width:601px){
   body[data-current-step="source"] #sourcePanel h2,
@@ -56,14 +56,16 @@ body[data-mobile-page="video"] .main>#countPanel,body[data-mobile-page="video"] 
 body[data-mobile-page="frames"] .main>#sourcePanel,body[data-mobile-page="frames"] .main>#generatePanel,body[data-mobile-page="frames"] .main>#resultPanel,
 body[data-mobile-page="generate"] .main>#sourcePanel,body[data-mobile-page="generate"] .main>#countPanel,body[data-mobile-page="generate"] .main>#resultPanel,
 body[data-mobile-page="result"] .main>#sourcePanel,body[data-mobile-page="result"] .main>#countPanel,body[data-mobile-page="result"] .main>#generatePanel{display:none}
-.main{min-height:calc(100dvh - 60px - var(--app-mobile-bottom-bar-height));padding-bottom:18px}.panel{margin-bottom:0}
+/* Let the actual header height and safe area determine the space above the fixed tabs. */
+body.has-mobile-bottom-bar{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(var(--app-mobile-bottom-bar-height) + env(safe-area-inset-bottom))}
+.main{flex:1 0 auto;margin:0 auto;padding-bottom:18px}.panel{margin-bottom:0}
 .desktop-generate{display:flex}.hint.desktop-generate{display:block}.result-actions .primary{display:inline-flex}
 }
 @media(max-width:680px){.file-visual{width:76px}.file-meta{line-height:1.4}:root{--bottom:0px}.header-in{min-height:60px}.mark{width:35px;height:35px}.brand h1{font-size:15px}.main{padding-top:16px}.panel:not(.result){padding:16px}.panel-head{margin-bottom:13px}.drop{min-height:148px;padding:18px 12px}.count-grid{gap:7px}.count{min-height:80px;padding:11px 10px}.count strong{font-size:21px}.count span{font-size:10px}.count .grid-mini{--grid-dot:4px;right:10px;top:10px;gap:1.5px;opacity:.45}.count .grid-mini i{width:var(--grid-dot);height:var(--grid-dot)}.result-head{padding:14px 14px 10px;display:block}.result-stats{justify-content:flex-start;margin-top:8px}.canvas-wrap{padding:8px;max-height:65vh}.result-actions{padding:10px;gap:6px}.result-actions .btn{min-height:38px;padding:7px 11px}.filename-field{gap:4px}.dialog-backdrop{align-items:end;padding:0}.dialog{width:100%;max-height:86vh;border-radius:18px 18px 0 0;border-bottom:0}.head-actions{gap:10px}}
-@media (max-width:600px), (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:600px){body.has-mobile-bottom-bar{padding-bottom:calc(var(--app-mobile-bottom-bar-height) + env(safe-area-inset-bottom))}.panel-next-wrap{display:none!important;justify-content:flex-end;margin:-4px 2px 12px}body[data-mobile-page="video"] #sourceNextWrap:not(.hidden){display:flex!important}body[data-mobile-page="frames"] #countNextWrap{display:flex!important}.panel-next{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:4px 8px;border:0;background:transparent;color:var(--accent);font-size:13px;font-weight:800;line-height:1.1}.panel-next:hover,.panel-next:focus-visible{text-decoration:underline}.panel-next svg{width:16px;height:16px;flex:none}.panel-next path{vector-effect:non-scaling-stroke}.result-head>div:first-child{min-width:0}#sourcePanel,#countPanel{margin-bottom:8px}}
+@media (max-width:600px), (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:600px){.panel-next-wrap{display:none!important;justify-content:flex-end;margin:-4px 2px 12px}body[data-mobile-page="video"] #sourceNextWrap:not(.hidden){display:flex!important}body[data-mobile-page="frames"] #countNextWrap{display:flex!important}.panel-next{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:4px 8px;border:0;background:transparent;color:var(--accent);font-size:13px;font-weight:800;line-height:1.1}.panel-next:hover,.panel-next:focus-visible{text-decoration:underline}.panel-next svg{width:16px;height:16px;flex:none}.panel-next path{vector-effect:non-scaling-stroke}.result-head>div:first-child{min-width:0}#sourcePanel,#countPanel{margin-bottom:8px}}
 @media (max-width:600px), (hover:none) and (pointer:coarse) and (orientation:landscape) and (max-height:600px){
-  body[data-mobile-page="result"] .main{padding:8px env(safe-area-inset-right) 12px env(safe-area-inset-left)}
-  body[data-mobile-page="result"] #resultPanel{display:flex;flex-direction:column;min-height:calc(100dvh - 64px - var(--app-mobile-bottom-bar-height) - env(safe-area-inset-bottom) - 20px)}
+  body[data-mobile-page="result"] .main{display:flex;flex-direction:column;padding:8px env(safe-area-inset-right) 12px env(safe-area-inset-left)}
+  body[data-mobile-page="result"] #resultPanel{display:flex;flex-direction:column;flex:1 0 auto}
   body[data-mobile-page="result"] #resultPanel .result-head{padding:12px 12px 10px}
   body[data-mobile-page="result"] #resultPanel .result-head p{display:none}
   body[data-mobile-page="result"] #resultPanel .result-head h2{font-size:17px}
@@ -192,7 +194,7 @@ body[data-mobile-page="result"] .main>#sourcePanel,body[data-mobile-page="result
   .header-in{min-height:46px;padding-block:4px}
   .mark{width:32px;height:32px}
   .header-in,.main,.app-mobile-bottom-bar{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
-  .main{padding-top:8px;min-height:calc(100dvh - 46px - var(--app-mobile-bottom-bar-height) - env(safe-area-inset-bottom))}
+  .main{padding-top:8px}
   .app-mobile-bottom-bar{padding-block:4px calc(4px + env(safe-area-inset-bottom))}
   .app-mobile-bottom-item{min-height:44px;display:flex;justify-content:center;align-items:center;gap:7px;border-radius:7px;font-size:12px}
   .panel:not(.result){padding:12px 16px}
@@ -218,6 +220,10 @@ body[data-mobile-page="result"] .main>#sourcePanel,body[data-mobile-page="result
   .frame-media-status{max-width:45%}
   .frame-viewer{padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
 }
+
+    /* Keep only the in-dialog language switch visible while the header is inert. */
+    body:has(#helpDialog:not(.hidden)) #langBtn { visibility: hidden; }
+    #helpContent .dialog-head { padding-block: 10px; }
 
     /* Browser Kitty header controls. Keep the touch targets on both layouts. */
     [data-bk-actions] {
@@ -273,7 +279,7 @@ body[data-mobile-page="result"] .main>#sourcePanel,body[data-mobile-page="result
     /* Browser Kitty • application information, offline in this file */
     [data-bk-footer],[data-bk-about]{--bk-rule:var(--line,#d8e0dc);--bk-accent:var(--accent,#096652);--bk-sub:var(--muted,#52635f)}
     html[lang^="en"] [data-bk-ja],html:not([lang^="en"]) [data-bk-en]{display:none!important}
-    [data-bk-footer]{display:block;margin:24px auto 0;padding-top:0;color:var(--bk-sub);background:transparent;border:0;font-size:12px;font-weight:400;line-height:1.55;text-align:left}
+    [data-bk-footer]{margin:24px auto 0;padding-top:0;color:var(--bk-sub);background:transparent;border:0;font-size:12px;font-weight:400;line-height:1.55;text-align:left}
     [data-bk-footer] .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:auto;padding:8px 0 16px;border-top:1px solid var(--bk-rule)}
     [data-bk-footer] .footer-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
     [data-bk-footer] a.footer-link{display:inline-flex;align-items:center;gap:8px;min-height:36px;color:inherit;font-weight:500;text-decoration:none}
@@ -428,7 +434,16 @@ body[data-mobile-page="result"] .main>#sourcePanel,body[data-mobile-page="result
     <button id="zoom100" type="button" class="zoom-control zoom-scale" aria-label="100%で表示" disabled>—</button>
   </div>
 </div>
-<div id="helpDialog" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle" data-bk-panel="help"><div class="dialog" id="helpContent" tabindex="0"><div class="dialog-head"><h2 id="helpTitle" data-i18n="helpTitle">使い方と注意事項</h2><button id="helpClose" type="button" class="dialog-close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><h3 data-i18n="howTitle">使い方</h3><ol><li data-i18n="how1">動画を選択またはドロップします。</li><li data-i18n="how2">12枚・24枚・48枚から確認したい細かさを選びます。</li><li data-i18n="how3">「コンタクトシートを生成」を押します。</li><li data-i18n="howReview">「画像全体」で仕上がりを確認します。「コマ一覧」でコマを選ぶと、拡大して時刻をコピーできます。対応する動画はその時刻から再生できます。表示を切り替えても保存内容は変わりません。</li><li data-i18n="how4">「画像を保存」でPNGまたはJPEGを保存します。時刻一覧はCSVで保存できます。</li></ol><h3 data-i18n="privacyTitle">プライバシー</h3><p data-i18n="privacyText">動画はブラウザー内だけで処理されます。ネットワーク通信はCSPで禁止しており、動画がサーバーへアップロードされることはありません。</p><h3 data-i18n="supportTitle">対応形式</h3><p data-i18n="supportText">MP4/MOV、MKV/WebM、AVI、MPEG-TS などに対応します。H.264、HEVC/H.265、VP8/VP9、AV1、MPEG-4、MJPEG、ProRes などの動画をブラウザー内でローカル処理します。</p><h3 data-i18n="notesTitle">注意事項</h3><ul><li data-i18n="note1">48枚は12枚より処理時間とメモリ使用量が増えます。</li><li data-i18n="note2">動画によってはキーフレーム位置の影響で、指定時刻の直近フレームが使われます。</li><li data-i18n="note3">DRMで保護された動画や、このアプリが対応していない動画形式は処理できません。</li><li data-i18n="note4">HDR動画はContact Sheet用のRGB画像へ変換されるため、元動画と色の見え方が異なる場合があります。</li></ul>
+<div id="helpDialog" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle" data-bk-panel="help">
+  <div class="dialog" id="helpContent" tabindex="0">
+    <div class="dialog-head">
+      <h2 id="helpTitle" data-i18n="helpTitle">使い方と注意事項</h2>
+      <div class="head-actions" data-bk-actions>
+        <button id="helpLangBtn" type="button" data-bk-action="language" aria-label="英語に切り替え" title="英語に切り替え">EN</button>
+        <button id="helpClose" type="button" class="dialog-close" data-bk-action="close" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="dialog-body"><h3 data-i18n="howTitle">使い方</h3><ol><li data-i18n="how1">動画を選択またはドロップします。</li><li data-i18n="how2">12枚・24枚・48枚から確認したい細かさを選びます。</li><li data-i18n="how3">「コンタクトシートを生成」を押します。</li><li data-i18n="howReview">「画像全体」で仕上がりを確認します。「コマ一覧」でコマを選ぶと、拡大して時刻をコピーできます。対応する動画はその時刻から再生できます。表示を切り替えても保存内容は変わりません。</li><li data-i18n="how4">「画像を保存」でPNGまたはJPEGを保存します。時刻一覧はCSVで保存できます。</li></ol><h3 data-i18n="privacyTitle">プライバシー</h3><p data-i18n="privacyText">動画はブラウザー内だけで処理されます。ネットワーク通信はCSPで禁止しており、動画がサーバーへアップロードされることはありません。</p><h3 data-i18n="supportTitle">対応形式</h3><p data-i18n="supportText">MP4/MOV、MKV/WebM、AVI、MPEG-TS などに対応します。H.264、HEVC/H.265、VP8/VP9、AV1、MPEG-4、MJPEG、ProRes などの動画をブラウザー内でローカル処理します。</p><h3 data-i18n="notesTitle">注意事項</h3><ul><li data-i18n="note1">48枚は12枚より処理時間とメモリ使用量が増えます。</li><li data-i18n="note2">動画によってはキーフレーム位置の影響で、指定時刻の直近フレームが使われます。</li><li data-i18n="note3">DRMで保護された動画や、このアプリが対応していない動画形式は処理できません。</li><li data-i18n="note4">HDR動画はContact Sheet用のRGB画像へ変換されるため、元動画と色の見え方が異なる場合があります。</li></ul>
 <details data-bk-about class="build-details">
           <summary>
             <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
@@ -1023,12 +1038,21 @@ const buildDate=new Date(BUILD_MANIFEST.generatedAtUtc || '');
 $('builtAt').textContent=Number.isFinite(buildDate.getTime())
   ? buildDate.toISOString().slice(0,16).replace('T',' ')+' UTC'
   : '—';
+const languageButtons=document.querySelectorAll('[data-bk-action="language"]');
+function setButtonLabel(button,key){
+  button.setAttribute('aria-label',t(key));
+  button.setAttribute('title',t(key));
+}
 function applyLang(){
   document.documentElement.lang=state.lang;
   $('appMobileBottomBar').setAttribute('aria-label',t('mobilePages'));
   document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(I18N[state.lang][k]!=null)el.textContent=I18N[state.lang][k]});
-  $('langBtn').textContent=state.lang==='ja'?'EN':'JA';
-  for(const [id,key] of [['langBtn','switchLanguage'],['helpBtn','helpTitle'],['helpClose','close']]){const button=$(id);button.setAttribute('aria-label',t(key));button.setAttribute('title',t(key))}
+  for(const button of languageButtons){
+    button.textContent=state.lang==='ja'?'EN':'JA';
+    setButtonLabel(button,'switchLanguage');
+  }
+  setButtonLabel($('helpBtn'),'helpTitle');
+  setButtonLabel($('helpClose'),'close');
   if(els.canvasShell)els.canvasShell.setAttribute('aria-label',t('zoomOpen'));
   if(els.zoomClose)els.zoomClose.setAttribute('aria-label',t('close'));
   els.zoom100.setAttribute('title',t('zoomActualSize'));
@@ -1037,12 +1061,18 @@ function applyLang(){
   renderResolutionOptions();
   renderProgressStatus();
   renderGenerationError();
+  updateResultStats();
   els.resultSub.textContent=t(state.generated?'zoomReadySub':'resultEmptySub');updateResultSource();updateReviewLabels();
 }
 function bytes(n){if(!Number.isFinite(n))return '—';const u=['B','KB','MB','GB'];let i=0,v=n;while(v>=1024&&i<u.length-1){v/=1024;i++}return `${v.toFixed(i?1:0)} ${u[i]}`}
 function safeBase(name){const dot=name.lastIndexOf('.');return (dot>0?name.slice(0,dot):name).replace(/[\\/:*?"<>|]+/g,'_').trim()||'video'}
 function outputExt(){return state.format==='jpeg'?'jpg':'png'}
 function defaultOutputFilename(){const owner=state.snapshot||state;return owner.file?`${safeBase(owner.file.name)}_contact-sheet_${owner.count}.${outputExt()}`:`contact-sheet.${outputExt()}`}
+function updateResultStats(){
+  const meta=state.meta;
+  if(!meta)return;
+  els.resultStats.innerHTML=`<span class="pill">${meta.count} ${state.lang==='ja'?'枚':'frames'}</span><span class="pill">${formatTime(meta.durationSeconds)}</span><span class="pill">${escapeHtml(meta.codec)}</span><span class="pill">${meta.sheetWidth}×${meta.sheetHeight}</span>`;
+}
 function updateResultSource(){const result=state.snapshot;els.resultSource.classList.toggle('hidden',!result);els.resultSource.textContent=result?`${t('resultSource')}: ${result.file.name} · ${t('resolution'+result.resolution[0].toUpperCase()+result.resolution.slice(1))}`:''}
 function normalizeOutputFilename(value){
   const ext='.'+outputExt();
@@ -1252,7 +1282,7 @@ async function generate(){
     els.details.removeAttribute('open');els.details.classList.remove('hidden');setProgress(1,'done');
     els.emptyResult.classList.add('hidden');els.canvasWrap.classList.remove('hidden');els.resultActions.classList.remove('hidden');els.resultStats.classList.remove('hidden');
     setCurrentStep('result');
-    els.resultStats.innerHTML=`<span class="pill">${snapshot.meta.count} ${state.lang==='ja'?'枚':'frames'}</span><span class="pill">${formatTime(snapshot.meta.durationSeconds)}</span><span class="pill">${escapeHtml(snapshot.meta.codec)}</span><span class="pill">${snapshot.meta.sheetWidth}×${snapshot.meta.sheetHeight}</span>`;
+    updateResultStats();
     $('imageExportError').classList.add('hidden');
     $('csvDownloadError').classList.add('hidden');
     els.resultSub.textContent=t('zoomReadySub');updateResultSource();setResultView(gridVisible);updateActions();
@@ -1673,7 +1703,16 @@ const mobileTabs=[els.mobileVideo,els.mobileFrames,els.mobileGenerate,els.mobile
 function setMobilePage(key){document.body.dataset.mobilePage=key;const stepMap={video:'source',frames:'frames',generate:'generate',result:'result'};if(stepMap[key])setCurrentStep(stepMap[key]);for(const b of mobileTabs){const active=b.dataset.mobileKey===key;b.classList.toggle('is-active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}if(isMobileLayout())window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 for(const b of mobileTabs)b.onclick=()=>setMobilePage(b.dataset.mobileKey);
 setMobilePage('video');
-$('langBtn').onclick=()=>{state.lang=state.lang==='ja'?'en':'ja';applyLang();if(state.meta){els.resultStats.innerHTML=`<span class="pill">${state.meta.count} ${state.lang==='ja'?'枚':'frames'}</span><span class="pill">${formatTime(state.meta.durationSeconds)}</span><span class="pill">${escapeHtml(state.meta.codec)}</span><span class="pill">${state.meta.sheetWidth}×${state.meta.sheetHeight}</span>`}};const openHelp=()=>openOverlay($('helpDialog'),$('helpClose')),closeHelp=()=>closeOverlay($('helpDialog'));$('helpBtn').onclick=openHelp;$('helpClose').onclick=closeHelp;$('helpDialog').onclick=e=>{if(e.target===$('helpDialog'))closeHelp()};document.addEventListener('keydown',handleOverlayKeydown);
+function switchLanguage(){
+  state.lang=state.lang==='ja'?'en':'ja';
+  applyLang();
+}
+for(const button of languageButtons)button.onclick=switchLanguage;
+$('helpBtn').onclick=()=>openOverlay($('helpDialog'),$('helpClose'));
+const closeHelp=()=>closeOverlay($('helpDialog'));
+$('helpClose').onclick=closeHelp;
+$('helpDialog').onclick=e=>{if(e.target===$('helpDialog'))closeHelp()};
+document.addEventListener('keydown',handleOverlayKeydown);
 window.addEventListener('beforeunload',revokeSourceThumbnail);applyLang();updateActions();
 })();
 </script>
@@ -1695,6 +1734,17 @@ window.addEventListener('beforeunload',revokeSourceThumbnail);applyLang();update
         selection.value = '';
         status.textContent = '';
       }
+      function showFeedback() {
+        if (selection.hidden) {
+          status.textContent = japanese() ? 'コピーしました' : 'Copied';
+        } else {
+          status.textContent = japanese() ? '選択した文字を手動でコピーしてください。' : 'Copy the selected text manually.';
+          selection.setAttribute('aria-label', japanese() ? 'バージョン情報' : 'Version info');
+        }
+      }
+      new MutationObserver(() => {
+        if (status.textContent) showFeedback();
+      }).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
       function showBuildTime() {
         const stamp = about.querySelector('#builtAt, #buildDate, #buildTime, #appBuildUtc, #buildMeta, [data-bk-time]');
         if (stamp) stamp.textContent = info.dataset.built;
@@ -1722,13 +1772,12 @@ window.addEventListener('beforeunload',revokeSourceThumbnail);applyLang();update
         const text = [name, 'v' + version, built, variant, revision].filter(Boolean).join(' / ');
         try {
           await navigator.clipboard.writeText(text);
-          if (action === current) status.textContent = japanese() ? 'コピーしました' : 'Copied';
+          if (action === current) showFeedback();
         } catch {
           if (action !== current || !about.open) return;
-          status.textContent = japanese() ? '選択した文字を手動でコピーしてください。' : 'Copy the selected text manually.';
-          selection.setAttribute('aria-label', japanese() ? 'バージョン情報' : 'Version info');
           selection.value = text;
           selection.hidden = false;
+          showFeedback();
           selection.focus();
           selection.select();
         }
