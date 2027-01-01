@@ -1,6 +1,7 @@
 param(
   [switch]$ForceDownload,
-  [switch]$VerifyDistribution
+  [switch]$VerifyDistribution,
+  [switch]$PublishRevision
 )
 
 $ErrorActionPreference = "Stop"
@@ -110,6 +111,7 @@ if ($templateText -notmatch 'decodeEmbeddedAsset') { throw "Compact standalone r
 $buildArguments = @{}
 if ($ForceDownload) { $buildArguments.ForceDownload = $true }
 if ($VerifyDistribution) { $buildArguments.VerifyDistribution = $true }
+if ($PublishRevision) { $buildArguments.PublishRevision = $true }
 & (Join-Path $Root "build-standalone.ps1") @buildArguments
 
 $distOutput = Join-Path $Root "dist\index.html"
@@ -117,10 +119,17 @@ $rootOutput = Join-Path $Root "video-contact-sheet.html"
 if (-not (Test-Path -LiteralPath $rootOutput)) { throw "Root distribution HTML was not generated: video-contact-sheet.html" }
 $distHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $distOutput).Hash
 $rootHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $rootOutput).Hash
-if ($distHash -ne $rootHash) { throw "video-contact-sheet.html must match dist/index.html" }
 
 $manifestPath = Join-Path $Root "dist\dependency-manifest.json"
 $manifest = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifestPath | ConvertFrom-Json
+if ($PublishRevision) {
+  $head = git -C $Root rev-parse --verify HEAD
+  if ($LASTEXITCODE -ne 0 -or $manifest.publication.revision -ne $head -or
+      $manifest.publication.canonicalSha256 -ne $rootHash -or $manifest.publication.htmlSha256 -ne $distHash) {
+    throw "Publication revision/build manifest does not match the checked-out source and distribution."
+  }
+} elseif ($distHash -ne $rootHash) { throw "video-contact-sheet.html must match dist/index.html" }
+
 $resolved = @($manifest.dependencies | Where-Object { [string]$_.id -eq "ffmpeg-wasm-builder" })
 if ($resolved.Count -ne 1) { throw "Generated manifest must contain exactly one ffmpeg-wasm-builder dependency" }
 if ([string]$resolved[0].version -ne [string]$ffmpegDependency[0].version) { throw "Generated manifest Builder version does not match dependencies.json" }
@@ -130,6 +139,10 @@ if ([string]::IsNullOrWhiteSpace([string]$resolved[0].correspondingSourceUrl)) {
 
 $node = Get-Command node -ErrorAction SilentlyContinue
 if ($node) {
+  if ($PublishRevision) {
+    & $node.Source (Join-Path $Root "scripts/check-publication.cjs")
+    if ($LASTEXITCODE -ne 0) { throw "Published HTML provenance regression." }
+  }
   $previousHtml = $env:CONTACT_SHEET_HTML
   try {
     foreach ($target in @("src\index.template.html", "dist\index.html", "video-contact-sheet.html", "dist\index.self-extract.html")) {

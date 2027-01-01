@@ -35,7 +35,7 @@ jobs:
         if: steps.version.outputs.tag != ''
         shell: pwsh
         run: |
-          .\scripts\check-repository.ps1 -VerifyDistribution
+          .\scripts\check-repository.ps1 -VerifyDistribution -PublishRevision
           .\scripts\package-release.ps1
       - name: Upload release assets
         if: steps.version.outputs.tag != ''

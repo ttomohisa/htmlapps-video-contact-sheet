@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 - 2027-01-02
+
+- Record the exact checked-out source revision in published HTML, after verifying the committed distribution. Keep the payload build UTC and identical Release/Pages content.
+
 ## 1.1.2 - 2027-01-02
 
 - Recover small local videos when a saved HTML file cannot read them in a Worker; keep larger inputs Blob-backed and explain how to continue.
