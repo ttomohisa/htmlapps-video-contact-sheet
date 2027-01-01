@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4 - 2027-01-02
+
+- Fix the flat artifact directory in the Pages deployment job. Rehearse the real artifact transfer and packaging in PR validation and check the verified site before publication.
+
 ## 1.1.3 - 2027-01-02
 
 - Record the exact checked-out source revision in published HTML, after verifying the committed distribution. Keep the payload build UTC and identical Release/Pages content.

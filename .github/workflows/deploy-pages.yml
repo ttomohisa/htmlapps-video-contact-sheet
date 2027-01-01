@@ -51,12 +51,8 @@ jobs:
         with:
           name: video-contact-sheet-${{ github.sha }}-${{ github.run_attempt }}
           path: |
-            dist/index.html
-            dist/index.self-extract.html
-            dist/dependency-manifest.json
-            dist/self-extract-manifest.json
-            dist/.nojekyll
-            dist/ffmpeg-wasm-sources-*.tar.gz
+            dist/
+            !dist/.gitkeep
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 14
@@ -66,6 +62,7 @@ jobs:
     needs: build
     permissions:
       actions: read
+      contents: read
       pages: write
       id-token: write
     env:
@@ -76,6 +73,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Checkout the exact build revision for artifact verification
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       # On a deploy-only rerun, fetch the successful build's attempt, not this attempt.
       - name: Download verified standalone build
         uses: actions/download-artifact@v7
@@ -84,11 +86,13 @@ jobs:
           run-id: ${{ github.run_id }}
           name: video-contact-sheet-${{ github.sha }}-${{ needs.build.outputs.build-attempt }}
           path: verified
+      - name: Check downloaded flat site before packaging
+        run: node scripts/check-pages-artifact.cjs verified
       - name: Upload GitHub Pages artifact for this attempt
         uses: actions/upload-pages-artifact@v5
         with:
           name: ${{ env.PAGES_ARTIFACT }}
-          path: verified/dist
+          path: verified
           include-hidden-files: true
       - name: Deploy to GitHub Pages
         id: deployment

@@ -9,6 +9,8 @@ permissions:
 
 jobs:
   validate:
+    outputs:
+      build-attempt: ${{ github.run_attempt }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -20,7 +22,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node scripts/check-release-version.cjs
       - name: Test release and Pages checks
-        run: node --test tests/release-version.test.cjs tests/pages-deployment.test.cjs tests/publication.test.cjs
+        run: node --test tests/release-version.test.cjs tests/pages-deployment.test.cjs tests/publication.test.cjs tests/pages-artifact.test.cjs
       - name: Check source network boundary
         shell: powershell
         run: .\scripts\check-source.ps1
@@ -41,3 +43,47 @@ jobs:
             dist/self-extract-manifest.json
             video-contact-sheet.html
           if-no-files-found: error
+
+      - name: Build published site for Pages artifact rehearsal
+        shell: pwsh
+        run: |
+          .\build-standalone.ps1 -VerifyDistribution -PublishRevision
+          .\scripts\package-release.ps1 -SourceOnly
+      - name: Upload flat site using the Pages build contract
+        uses: actions/upload-artifact@v7
+        with:
+          name: pages-contract-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            dist/
+            !dist/.gitkeep
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 2
+
+  verify-pages-artifact:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Download named Pages rehearsal artifact
+        uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          name: pages-contract-${{ github.sha }}-${{ needs.validate.outputs.build-attempt }}
+          path: verified
+      - name: Verify the downloaded flat directory
+        run: node scripts/check-pages-artifact.cjs verified
+      - name: Rehearse the exact Pages packaging action without deploying
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: pages-contract-tar-${{ github.run_attempt }}
+          path: verified
+          include-hidden-files: true
