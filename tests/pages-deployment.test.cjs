@@ -54,10 +54,19 @@ test('full reruns upload distinct builds; deploy-only reruns request the exact b
   const [build, deploy] = yaml.split(/^  deploy:$/m);
   assert.match(build, /build-attempt: \$\{\{ github\.run_attempt \}\}/);
   assert.match(build, /name: video-contact-sheet-\$\{\{ github\.sha \}\}-\$\{\{ github\.run_attempt \}\}/);
-  assert.match(build, /dist\/ffmpeg-wasm-sources-\*\.tar\.gz/);
+  assert.match(build, /path: \|\n +dist\/\n +!dist\/\.gitkeep/);
+  assert.match(build, /package-release\.ps1 -SourceOnly/);
   assert.match(deploy, /run-id: \$\{\{ github\.run_id \}\}/);
   assert.match(deploy, /name: video-contact-sheet-\$\{\{ github\.sha \}\}-\$\{\{ needs\.build\.outputs\.build-attempt \}\}/);
   assert.match(deploy, /PAGES_ARTIFACT: github-pages-\$\{\{ github\.run_attempt \}\}/);
-  assert.match(deploy, /uses: actions\/upload-pages-artifact@[^\n]+\n        with:\n          name: \$\{\{ env\.PAGES_ARTIFACT \}\}\n          path: verified\/dist/);
+  assert.match(deploy, /uses: actions\/upload-pages-artifact@[^\n]+\n        with:\n          name: \$\{\{ env\.PAGES_ARTIFACT \}\}\n          path: verified\n/);
   assert.match(deploy, /uses: actions\/deploy-pages@[^\n]+\n        with:\n          artifact_name: \$\{\{ env\.PAGES_ARTIFACT \}\}/);
+});
+
+test('the PR rehearse job uses the actual flat upload/download and Pages packaging actions', () => {
+  const y = fs.readFileSync(path.join(__dirname, '../.github/workflows/validate.yml'), 'utf8');
+  assert.match(y, /path: \|\n +dist\/\n +!dist\/\.gitkeep/);
+  assert.match(y, /build-standalone\.ps1 -VerifyDistribution -PublishRevision[\s\S]*package-release\.ps1 -SourceOnly/);
+  assert.match(y, /download-artifact@v7[\s\S]*name: pages-contract-\$\{\{ github\.sha \}\}-\$\{\{ needs\.validate\.outputs\.build-attempt \}\}[\s\S]*path: verified/);
+  assert.match(y, /node scripts\/check-pages-artifact\.cjs verified[\s\S]*upload-pages-artifact@v5[\s\S]*path: verified/);
 });
