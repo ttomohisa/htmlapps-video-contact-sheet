@@ -28,7 +28,7 @@ jobs:
 
       - name: Build and verify standalone HTML
         shell: pwsh
-        run: .\scripts\check-repository.ps1 -VerifyDistribution
+        run: .\scripts\check-repository.ps1 -VerifyDistribution -PublishRevision
 
       - name: Check whether GitHub Pages is enabled
         id: pages-status
@@ -57,7 +57,6 @@ jobs:
             dist/self-extract-manifest.json
             dist/.nojekyll
             dist/ffmpeg-wasm-sources-*.tar.gz
-            video-contact-sheet.html
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 14

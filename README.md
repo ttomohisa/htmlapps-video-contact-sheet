@@ -206,6 +206,10 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 
 PRs that change app content must increase `app.config.json` and rebuild the standalone HTML. Documentation- or workflow-only changes do not require a new release.
 
+## v1.1.3
+
+Published HTML now identifies the exact Git commit it was built from. Release and Pages use identical content, including the original payload build UTC.
+
 ## v1.1.2
 
 Improves MPEG-TS, unfinalized WebM recordings and mirrored clips. Saved HTML has a bounded local-file read fallback. Arrow keys pan enlarged sheets, and page navigation respects reduced motion.

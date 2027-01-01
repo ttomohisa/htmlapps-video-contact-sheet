@@ -20,7 +20,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node scripts/check-release-version.cjs
       - name: Test release and Pages checks
-        run: node --test tests/release-version.test.cjs tests/pages-deployment.test.cjs
+        run: node --test tests/release-version.test.cjs tests/pages-deployment.test.cjs tests/publication.test.cjs
       - name: Check source network boundary
         shell: powershell
         run: .\scripts\check-source.ps1
