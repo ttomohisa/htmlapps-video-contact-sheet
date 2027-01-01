@@ -166,3 +166,18 @@ test('unavailable runtime and invalid frame errors switch language and do not re
   assert.equal(f.get('error').textContent, '');
   assert.ok(f.get('error').classList.contains('hidden'));
 });
+
+test('oversized local fallback explains both recovery choices in either language and retains the previous export',async()=>{
+  const f=fixture({language:'ja'});await f.result();
+  const previous=f.api.state.snapshot, bytes=f.get('canvas').bytes();
+  const extract=f.context.BrowserFFmpeg.extractContactSheet;
+  f.context.BrowserFFmpeg.extractContactSheet=async()=>{throw Object.assign(new Error('limit'),{code:'LOCAL_FILE_READ_LIMIT'});};
+  f.api.state.file={name:'larger.mp4',size:33554433,lastModified:2};await f.api.generate();
+  assert.match(f.get('error').textContent,/32 MiB.+別のブラウザー.+公開版/);
+  await f.get('langBtn').click();
+  assert.match(f.get('error').textContent,/32 MiB.+different browser.+hosted app/);
+  assert.equal(f.api.state.snapshot,previous);assert.deepEqual(f.get('canvas').bytes(),bytes);
+  assert.equal(f.get('saveTimestampsBtn').disabled,false);
+  f.context.BrowserFFmpeg.extractContactSheet=extract;await f.result();
+  assert.equal(f.get('error').classList.contains('hidden'),true);
+});

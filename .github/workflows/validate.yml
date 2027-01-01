@@ -12,12 +12,24 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Check version for changed app content
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-release-version.cjs
+      - name: Test release and Pages checks
+        run: node --test tests/release-version.test.cjs tests/pages-deployment.test.cjs
       - name: Check source network boundary
         shell: powershell
         run: .\scripts\check-source.ps1
-      - name: Build standalone HTML
+      - name: Verify the committed distribution
+        shell: pwsh
+        run: .\build-standalone.ps1 -VerifyDistribution
+      - name: Smoke-test a separate Windows PowerShell build
         shell: powershell
-        run: .\build-standalone.ps1
+        run: .\build-standalone.ps1 -OutputPath (Join-Path $env:RUNNER_TEMP "legacy-standalone/index.html")
       - name: Upload validation artifact
         uses: actions/upload-artifact@v7
         with:

@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.2 - 2027-01-02
+
+- Recover small local videos when a saved HTML file cannot read them in a Worker; keep larger inputs Blob-backed and explain how to continue.
+- Pan enlarged sheets to every edge with the arrow keys and honor reduced motion during page navigation.
+- Handle MPEG-TS timestamps, WebM recordings without a declared duration and mirrored video display orientation.
+- Distinguish a disabled Pages site from a failed settings check; rerun a failed deployment using the validated build from that run.
 
 - Switch between Japanese and English from the Help dialog without closing it.
 - Hide the desktop footer when the phone tabs are visible in landscape. Size the page to the available space so short content does not cause extra scrolling.

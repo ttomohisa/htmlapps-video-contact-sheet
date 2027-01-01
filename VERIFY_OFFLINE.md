@@ -21,6 +21,13 @@ Repeat on both HTML variants with the network disconnected.
 3. On the empty Video page, rotate a touch viewport from 390 × 844 to 844 × 390. Verify the page fits without vertical scrolling, the four tabs stay fixed and the footer stays hidden. At 844 × 390 with a mouse, verify the desktop footer is present and the tabs are hidden. Check that longer content still scrolls above the tabs.
 4. Choose a zero-byte `empty.mp4`. Check that the app asks for another video, the picker stays available, no preview or Worker starts and Generate stays unavailable. Switch languages and verify the alert changes. Select the same empty file again, then choose a valid video. The alert should clear and generation should work. Repeat with drag and drop and the phone's **Choose from files** button where available.
 
+## Local-file and accessibility regressions
+
+- In Safari/WebKit, open the saved normal HTML and self-extracting HTML directly. Generate a sheet from a small local MP4 and save PNG, JPEG and CSV; compare with the hosted app. If ordinary Worker file access fails on a file larger than 32 MiB, verify the localized alternative and an unchanged previous result. This is a fallback limit, not a general limit on input size.
+- Open an enlarged sheet with the keyboard, press 100%, and use all four arrow keys from the dialog controls. Reach both clipped edges without shifting the page. Escape returns focus to the result. The Frame gallery keeps its own previous/next keys. Repeat on a 320 px viewport.
+- Enable reduced motion and navigate from the result back to the video settings. Check the root scroll behavior is auto and that the page jumps immediately.
+- Compare MPEG-TS and durationless MediaRecorder WebM with their source; compare a mirrored clip with a visibly asymmetric reference frame. Cancel one run and check the prior image/CSV still saves.
+
 ## Review and recovery checks
 
 Repeat on both HTML variants in Japanese and English. In a touch viewport, rotate from 360 × 780 to 780 × 360 on each tab. Verify four fixed tabs, one visible page, and the same selection. The local-processing badge and shield must be hidden in both orientations and at 320, 390 and 600 CSS px with a mouse. Check that a short desktop with a mouse still uses the desktop layout and shows the badge. Help → Privacy remains available on all layouts.

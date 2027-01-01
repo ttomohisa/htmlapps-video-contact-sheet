@@ -26,6 +26,16 @@ $oldVersion = [string]$dependency[0].version
 if ($oldVersion -eq $Version) {
   Write-Host "[OK] FFmpeg WASM Builder is already pinned to $Version." -ForegroundColor Green
 } else {
+  # Record the downloaded bytes, not a re-encoded text response.
+  $item = $dependency[0]
+  $temporary = [System.IO.Path]::GetTempFileName()
+  try {
+    $url = "$($item.homepage.TrimEnd('/'))/releases/download/v$Version/$($item.checksumsAsset)"
+    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $temporary
+    $item.checksumsSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $temporary).Hash.ToLowerInvariant()
+  } finally {
+    Remove-Item -Force -LiteralPath $temporary -ErrorAction SilentlyContinue
+  }
   $dependency[0].version = $Version
   $json = $config | ConvertTo-Json -Depth 20
   [System.IO.File]::WriteAllText($DependenciesPath, $json + [Environment]::NewLine, $utf8NoBom)

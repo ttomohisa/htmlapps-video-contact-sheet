@@ -15,10 +15,11 @@ Create a single local image that summarizes a video by sampling evenly across it
 ## Core behavior
 
 - User selects a video File/Blob.
-- The FFmpeg WASM `video-contact-sheet` profile from Builder v1.10.5 is mounted with WORKERFS.
+- The FFmpeg WASM `video-contact-sheet` profile from Builder v1.10.10 is mounted with WORKERFS.
 - The runner seeks to 12 (initial selection), 24, or 48 evenly spaced positions and decodes the required frames.
 - The runner returns one RGB PPM sheet plus JSON metadata.
 - The browser converts the PPM sheet to Canvas and saves PNG or JPEG.
+- On a saved HTML page only, a Worker file read that throws NotReadableError may retry once from a page-read buffer, in one Worker, for files up to 32 MiB. Above that size, show a translated recovery message. Other formats, failures and successful Worker reads do not trigger a full-file copy. Failed and cancelled runs retain the previous output.
 - No video is uploaded.
 
 
@@ -28,7 +29,7 @@ After a video is selected, the app attempts a lightweight browser-native preview
 
 ## Zoom preview
 
-After generation, the result canvas can be opened in a full-screen inspection viewer without changing the saved image. Touch devices support pinch zoom and one-finger panning; desktop supports mouse-wheel zoom and drag panning. Fit sits next to Close. The percentage button below the image shows the current zoom and returns it to 100%. Double-tap/double-click toggles fit and 100% exactly once per gesture. Ignore synthetic double-clicks following touch input. Cancelled gestures, pinches and closed sessions cannot contribute a tap to the next gesture.
+After generation, the result canvas can be opened in a full-screen inspection viewer without changing the saved image. Touch devices support pinch zoom and one-finger panning; desktop supports mouse-wheel zoom and drag panning. Unmodified arrow keys pan to the edges from any active zoom-dialog control; they do not move background content or change the saved image. Page and tab navigation jump without animation when reduced motion is requested. Fit sits next to Close. The percentage button below the image shows the current zoom and returns it to 100%. Double-tap/double-click toggles fit and 100% exactly once per gesture. Ignore synthetic double-clicks following touch input. Cancelled gestures, pinches and closed sessions cannot contribute a tap to the next gesture.
 
 ## Frame review
 
@@ -69,7 +70,7 @@ The generated standalone app has `connect-src 'none'`, no runtime external scrip
 
 ## Dependency model
 
-The source repository does not vendor FFmpeg JS/WASM. `dependencies.json` points to `ttomohisa/htmlapps-ffmpeg-wasm-builder` v1.10.5 and the `ffmpeg-wasm-video-contact-sheet-v{version}.zip` release asset. The repository build follows the same dependency-manifest/self-extract workflow as `htmlapps-lossless-video-cutter`.
+The source repository does not vendor FFmpeg JS/WASM. `dependencies.json` points to `ttomohisa/htmlapps-ffmpeg-wasm-builder` v1.10.10 and the `ffmpeg-wasm-video-contact-sheet-v{version}.zip` release asset. The repository build follows the same dependency-manifest/self-extract workflow as `htmlapps-lossless-video-cutter`.
 
 ## Standalone size
 
@@ -88,7 +89,7 @@ Keep the existing sticky/scrolling overlay shells. A shared lifecycle makes the 
 - At most two independent single-thread WASM Workers may participate in one generation. No SharedArrayBuffer or isolation headers are required.
 - Automatic two-Worker mode requires at least 4 reported logical processors and 8 GiB reported device memory; lower or unknown capacity uses one Worker. A thumbnail long edge above 640 px always forces one Worker, including an explicit two-Worker override. Validate all extraction arguments before attaching cancellation listeners or starting Workers.
 - Two partitions use alternating global sample indexes without changing requested count, geometry, seek times, or actual timestamps. Only owned rectangles are merged, and each global sample must appear exactly once.
-- Parallel errors or incompatible output terminate all parallel Workers before one single-Worker retry. No retry loop is allowed.
+- Parallel errors or incompatible output terminate all parallel Workers before one single-Worker retry. A local file read error may instead use the separate bounded MEMFS fallback; no retry loop is allowed.
 - The separate manual regression harness reports chosen/final Worker count and stage timings. Production Generate uses capacity selection with no global benchmark override. Allocated WASM memory is labeled separately from browser peak memory. The UI, app version, filenames, regeneration guard, mobile tabs, and runtime network block remain unchanged.
 
 ## Generation recovery, redraw cache, and output resolution
@@ -101,7 +102,7 @@ Keep the existing sticky/scrolling overlay shells. A shared lifecycle makes the 
 - Preserve the existing localized High warning. Add a separate Japanese/English Ultra warning that identifies it as PC-oriented, doubles High's long edge, and uses about four times the image memory. Higher resolution cannot recover absent source detail.
 - Runtime thumbnail arguments accept only integers in the inclusive range 96–960. Require a Builder with the matching range and an actual-output geometry cap of 25,000,000 pixels checked before allocation. Independently reject over-cap PPM headers, partition output, and Canvas dimensions in the app. Do not reject valid non-square geometry with a pessimistic count × thumbnail-size² check. Preserve legacy 640 px custom-column geometry, including 48 square frames in 15 columns (9600 × 2560 = 24,576,000 pixels).
 - Built-in Ultra square-sheet sizes are 3840 × 2880 (12), 5040 × 3360 (24), and 5280 × 3960 (48). The largest contains 20,908,800 pixels: 62,726,400 bytes of cached RGB plus 83,635,200 bytes for one RGBA surface, totaling 146,361,600 bytes. The general 25M cap bounds an RGB payload to 75,000,000 bytes and one RGBA surface to 100,000,000 bytes. These are buffer-size bounds, not process peak-memory bounds; WASM/decoder allocations, temporary RGBA data, previous retained results, browser/preview copies, and PNG/JPEG encoding are additional.
-- Ultra extraction starts one Worker and does not retry a single-Worker failure. Stop, transactional result replacement, prior-source CSV ownership, timestamp-only cached redraw, and editable export names work identically in all modes. Avoid an unbounded history of RGB/canvas buffers.
+- Ultra extraction starts one Worker and does not retry a decoding or allocation failure. Only the separately bounded file-access fallback is allowed. Stop, transactional result replacement, prior-source CSV ownership, timestamp-only cached redraw, and editable export names work identically in all modes. Avoid an unbounded history of RGB/canvas buffers.
 - Preserve WORKERFS, runtime network blocking, existing mobile tabs, image and CSV exports, and editable output names.
 
 ## Offline application information

@@ -2,10 +2,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { html } = require('./runtime-harness.cjs');
-function runtime(Worker = class {}) {
+function runtime(Worker = class {}, protocol) {
   const revoked = [];
   const context = { Worker, WebAssembly, Blob, ArrayBuffer, Uint8Array, TextDecoder, AbortController, DOMException, performance,
     URL: { createObjectURL: () => 'blob:worker', revokeObjectURL: x => revoked.push(x) } };
+  if (protocol) context.location = { protocol };
   context.window = context;
   vm.runInNewContext([...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)][1][1], context);
   return { api: context.BrowserFFmpeg, revoked };
@@ -206,11 +207,11 @@ test('production uses the released Ultra-capable dependency pin', () => {
   const fs = require('node:fs'), path = require('node:path');
   const root = path.resolve(__dirname, '..');
   const dependency = JSON.parse(fs.readFileSync(path.join(root, 'dependencies.json'), 'utf8')).dependencies[0];
-  assert.equal(dependency.version, '1.10.5');
+  assert.equal(dependency.version, '1.10.10');
   assert.equal(dependency.source, 'github-release');
   assert.equal(dependency.releaseAsset, 'ffmpeg-wasm-video-contact-sheet-v{version}.zip');
-  assert.match(fs.readFileSync(path.join(root, 'scripts/check-repository.ps1'), 'utf8'), /version -ne "1\.10\.5"/);
-  assert.match(fs.readFileSync(path.join(root, 'THIRD_PARTY_NOTICES.md'), 'utf8'), /ffmpeg-wasm-video-contact-sheet-v1\.10\.5\.zip/);
+  assert.match(fs.readFileSync(path.join(root, 'scripts/check-repository.ps1'), 'utf8'), /version -ne "1\.10\.10"/);
+  assert.match(fs.readFileSync(path.join(root, 'THIRD_PARTY_NOTICES.md'), 'utf8'), /ffmpeg-wasm-video-contact-sheet-v1\.10\.10\.zip/);
 });
 
 for (const workerCount of [1, 2]) test(`abort after ${workerCount} workers settle rejects without decoding or retry`, async () => {
@@ -281,4 +282,48 @@ test('partition merge rejects over-cap geometry before reading or modifying pixe
     Object.defineProperty(part.ppm, 'pixels', { get() { pixelsRead = true; throw new Error('must not read pixels'); } });
   }
   assert.throws(() => api.mergeContactSheetPartitions([a,b], 48), /25000000|pixel limit/i); assert.equal(pixelsRead, false);
+});
+
+test('file URL read errors retry once in one Worker; the fallback transfers page-read bytes', async () => {
+  const { api } = runtime(undefined, 'file:');
+  const input = new Blob(['sample']); const calls = [];
+  const r = { async run({ files, args }) {
+    const [{ data, workerfs }] = files;
+    assert.equal(data, input); calls.push(workerfs);
+    if (workerfs) throw new DOMException('read failed', 'NotReadableError');
+    assert.ok(!args.includes('--partition-count')); return encode(output());
+  }};
+  const result = await api.extractContactSheet(r, { file: input, workerCount: 2 });
+  assert.deepEqual(calls, [true, true, false]); assert.equal(result.metrics.workersUsed, 1);
+  const emitted=[]; class Worker { postMessage(msg, transfer) { emitted.push([msg.files[0],transfer]); this.onmessage({data:{type:'done',files:[]}}); } terminate() {} }
+  const real = await runtime(Worker, 'file:').api.loadEmbedded({coreJsText:'',wasmBytes:new Uint8Array([0])});
+  await real.run({files:[{name:'/workerfs/input.bin',data:input,workerfs:false}]});
+  assert.equal(Buffer.from(emitted[0][0].data).toString(), 'sample');
+  assert.ok(emitted[0][1].includes(emitted[0][0].data));
+});
+
+test('large local videos do not copy or start a second Worker after a read failure', async () => {
+  const { api } = runtime(undefined,'file:'); let attempts = 0;
+  class LargeFile extends Blob { get size(){return 32 * 1024 * 1024 + 1;} arrayBuffer(){throw Error('unbounded copy');} }
+  const file=new LargeFile(['stub']);
+  const r = {async run({ files }) { attempts++; assert.equal(files[0].workerfs,true); throw new DOMException('read failed','NotReadableError'); }};
+  await assert.rejects(api.extractContactSheet(r,{file,workerCount:1}),{code:'LOCAL_FILE_READ_LIMIT'});
+  assert.equal(attempts,1);
+  const ok = await api.extractContactSheet({async run({files}){assert.equal(files[0].workerfs,true);return encode(output());}},{file,workerCount:1});
+  assert.equal(ok.meta.count,12,'size is not a general input limit');
+});
+
+test('hosted reads and ordinary decoding errors never trigger the local copy', async () => {
+  for(const [protocol,name] of [['https:','NotReadableError'],['file:','Error']]){
+    const { api } = runtime(undefined,protocol);let calls=0;
+    await assert.rejects(api.extractContactSheet({async run({files}){calls++;assert.equal(files[0].workerfs,true);throw new DOMException('failed',name);}},
+      {file:new Blob(['bad']),workerCount:1}),{name});
+    assert.equal(calls,1);
+  }
+});
+test('the local read fallback is not retried if its Worker fails', async () => {
+  const {api} = runtime(undefined,'file:');let calls=0;
+  await assert.rejects(api.extractContactSheet({async run({files}){calls++;assert.equal(files[0].workerfs,calls===1);throw new DOMException('failed','NotReadableError');}},
+    {file:new Blob(['stub']),workerCount:1}),{name:'NotReadableError'});
+  assert.equal(calls,2);
 });

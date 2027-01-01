@@ -27,7 +27,7 @@ jobs:
 
       - name: Build and verify standalone HTML
         shell: pwsh
-        run: .\scripts\check-repository.ps1
+        run: .\scripts\check-repository.ps1 -VerifyDistribution
 
       - name: Upload standalone artifact
         uses: actions/upload-artifact@v7
