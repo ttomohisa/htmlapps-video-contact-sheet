@@ -30,3 +30,5 @@ The Video Contact Sheet app source is MIT licensed. Its single HTML bundles the 
 5. Open the local HTML in a browser and generate a contact sheet from a short video.
 
 The regular build pins and verifies its release assets. The local rebuild option requires an explicit output path and skips the automatic copy to the repository's distribution file.
+
+The release dependency locks the SHA-256 of the complete upstream checksum list in `dependencies.json`. It authenticates the expected binary and corresponding source against this reviewed pin. For a new version, `scripts/update-ffmpeg.ps1` refreshes the pin; verify the upstream Release and review the changed hashes before merging.

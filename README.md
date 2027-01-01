@@ -105,6 +105,7 @@ The largest built-in output is 48 square Ultra frames: **5280 × 3960 = 20,908,8
 | One-finger drag | Pan while zoomed |
 | Mouse wheel | Zoom in / out on desktop |
 | Mouse drag | Pan while zoomed on desktop |
+| Arrow keys | Move toward an edge of the enlarged sheet; Escape returns to the result. |
 | Double-tap / double-click | Toggle fitted view and 100% |
 | **Fit** | Fit the entire contact sheet |
 | Zoom percentage at the bottom | Show at 100% (actual pixel size) |
@@ -143,9 +144,11 @@ Each image save also retains the name and PNG/JPEG format chosen when Save was p
 
 Python, Node.js, and a local web server are not required for the normal build. Windows PowerShell is used. Open the generated HTML in a browser that supports WebAssembly, Web Workers and DecompressionStream.
 
+If a saved HTML file cannot read a video in its worker, the app retries locally for files up to **32 MiB**. Larger files are never copied in full for this fallback. Open the same HTML in a different browser, or select the video in the hosted app. The video stays on your device in both cases. The limit does not apply when ordinary file reading works.
+
 ## How generation works
 
-Video Contact Sheet does not decode every frame from beginning to end. It seeks to the positions needed for the contact sheet.
+The app normally seeks near each sample. Files without a reliable index or duration may need an additional pass and take longer. Saved images use the video’s display orientation, including mirroring.
 
 1. Mount the selected `File` / `Blob` through WORKERFS
 2. Choose 12 / 24 / 48 positions across the duration
@@ -165,6 +168,8 @@ The repository includes a workflow that builds the standalone HTML and deploys i
 2. In **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**.
 3. Push to `main` or run the deployment workflow manually.
 4. After a successful deployment, the app is available at `https://ttomohisa.github.io/htmlapps-video-contact-sheet/`.
+
+If Pages is disabled, the workflow keeps the standalone build and skips deployment. A permission or service error fails the job instead. If only deployment fails, choose **Re-run failed jobs** to reuse the verified build. After 14 days, choose **Re-run all jobs** to build it again.
 
 ## GitHub Releases
 
@@ -199,6 +204,8 @@ The application source is released under the [MIT License](LICENSE). The standal
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
 
-## v1.1.1
+PRs that change app content must increase `app.config.json` and rebuild the standalone HTML. Documentation- or workflow-only changes do not require a new release.
 
-Explain how to replace an empty video before preview or contact-sheet generation starts.
+## v1.1.2
+
+Improves MPEG-TS, unfinalized WebM recordings and mirrored clips. Saved HTML has a bounded local-file read fallback. Arrow keys pan enlarged sheets, and page navigation respects reduced motion.

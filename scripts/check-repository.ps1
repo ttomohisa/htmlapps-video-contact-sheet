@@ -1,5 +1,6 @@
 param(
-  [switch]$ForceDownload
+  [switch]$ForceDownload,
+  [switch]$VerifyDistribution
 )
 
 $ErrorActionPreference = "Stop"
@@ -61,7 +62,7 @@ $dependencies = Get-Content -Raw -Encoding UTF8 (Join-Path $Root "dependencies.j
 $ffmpegDependency = @($dependencies.dependencies | Where-Object { [string]$_.id -eq "ffmpeg-wasm-builder" })
 if ($ffmpegDependency.Count -ne 1) { throw "dependencies.json must contain exactly one ffmpeg-wasm-builder dependency" }
 if ([string]$ffmpegDependency[0].source -ne "github-release") { throw "ffmpeg-wasm-builder must use source=github-release" }
-if ([string]$ffmpegDependency[0].version -ne "1.10.5") { throw "Video Contact Sheet must pin FFmpeg WASM Builder v1.10.5" }
+if ([string]$ffmpegDependency[0].version -ne "1.10.10") { throw "Video Contact Sheet must pin FFmpeg WASM Builder v1.10.10" }
 if ([string]$ffmpegDependency[0].releaseAsset -notmatch 'video-contact-sheet') { throw "releaseAsset must use the video-contact-sheet profile" }
 if ([string]$ffmpegDependency[0].releaseAsset -notmatch '\{version\}') { throw "releaseAsset must derive from the single version field" }
 if ([string]$ffmpegDependency[0].sourceAsset -notmatch '\{version\}') { throw "sourceAsset must derive from the single version field" }
@@ -108,6 +109,7 @@ if ($templateText -notmatch 'decodeEmbeddedAsset') { throw "Compact standalone r
 & (Join-Path $Root "scripts\check-source.ps1")
 $buildArguments = @{}
 if ($ForceDownload) { $buildArguments.ForceDownload = $true }
+if ($VerifyDistribution) { $buildArguments.VerifyDistribution = $true }
 & (Join-Path $Root "build-standalone.ps1") @buildArguments
 
 $distOutput = Join-Path $Root "dist\index.html"

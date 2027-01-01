@@ -104,3 +104,19 @@ test('closing zoom before a failed encoding leaves the next preview status uncha
   const second = f.get('canvasShell').click(); f.complete(0, true); await first;
   assert.equal(f.get('zoomLoading').textContent, 'Preparing preview…'); f.complete(1); await Promise.resolve(); f.get('zoomImage').onload(); await second;
 });
+
+test('zoom arrows reach but never pass clipped edges; Fit, focus and Escape still work',async()=>{
+  const f=fixture();await f.result();f.get('canvas').width=1200;f.get('canvas').height=1000;
+  await openZoom(f);const actual=f.get('zoom100');actual.focus();await actual.click();
+  const image=f.get('zoomImage');const transform=()=>image.style.transform;
+  for(let i=0;i<8;i++){await key(f,'ArrowRight');await key(f,'ArrowDown');}
+  assert.match(transform(),/translate\(-350px,-250px\) scale\(1\)/);
+  for(let i=0;i<12;i++){await key(f,'ArrowLeft');await key(f,'ArrowUp');}
+  assert.match(transform(),/translate\(350px,250px\) scale\(1\)/);
+  assert.equal(activeId(f),'zoom100');await f.get('zoomFit').click();
+  await key(f,'ArrowRight');assert.match(transform(),/translate\(0px,0px\)/);
+  await key(f,'Escape');assert.equal(activeId(f),'canvasShell');
+});
+test('reduced-motion mode overrides smooth scrolling at the scroll root',()=>{
+  assert.match(html, /@media\(prefers-reduced-motion:reduce\)\{html(?:,[^{}]+)?\{scroll-behavior:auto\}/);
+});

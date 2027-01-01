@@ -3,6 +3,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$Template,
     [string]$Timestamp = '',
+    [AllowEmptyString()][string]$PinnedRevision,
     [string]$Variant = ''
 )
 Set-StrictMode -Version Latest
@@ -42,7 +43,10 @@ if ($repo) {
     if ($repo -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw 'Invalid GitHub repository name' }
     $project = "https://github.com/$repo"
     # A downloaded source tree may have no Git metadata. Do not guess a tag.
-    if ((Test-Path -LiteralPath (Join-Path $base '.git')) -and (Get-Command git -ErrorAction SilentlyContinue)) {
+    if ($PSBoundParameters.ContainsKey('PinnedRevision')) {
+        if ($PinnedRevision -and $PinnedRevision -notmatch '^[a-f0-9]{40}$') { throw 'Invalid distribution revision' }
+        $revision = $PinnedRevision
+    } elseif ((Test-Path -LiteralPath (Join-Path $base '.git')) -and (Get-Command git -ErrorAction SilentlyContinue)) {
         $head = git -C $base rev-parse --verify HEAD 2>$null
         if ($LASTEXITCODE -eq 0 -and $head -match '^[0-9a-f]{40}$') {
             $paths = @('src', 'scripts', 'tools', 'LICENSE', 'LICENSE-MIT', 'THIRD_PARTY_NOTICES.md', 'licenses', 'app.config.json', 'dependencies.json', 'dependencies.lock.json', 'build-standalone.ps1', 'build-offline.ps1', 'vendor', 'assets', 'experiments/insertion-poc', '*.lock.json')
